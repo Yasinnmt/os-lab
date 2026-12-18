@@ -106,7 +106,7 @@ export function GanttChart({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[#060609] p-3 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]">
+      <div className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[var(--surface-track)] p-3">
         <svg
           ref={svgRef}
           width={svgWidth}
@@ -124,8 +124,8 @@ export function GanttChart({
               patternTransform="rotate(45 0 0)"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="8" height="8" fill="#141419" />
-              <line x1="0" y1="0" x2="0" y2="8" stroke="#27272A" strokeWidth="2.5" />
+              <rect width="8" height="8" fill="var(--gantt-idle-bg)" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--gantt-idle-stripe)" strokeWidth="2.5" />
             </pattern>
             <pattern
               id={`${patternPrefix}-cs`}
@@ -134,8 +134,8 @@ export function GanttChart({
               patternTransform="rotate(-45 0 0)"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="6" height="6" fill="#27272F" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#52525B" strokeWidth="2" />
+              <rect width="6" height="6" fill="var(--gantt-cs-bg)" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--gantt-cs-stripe)" strokeWidth="2" />
             </pattern>
             <linearGradient
               id={`${patternPrefix}-gloss`}
@@ -160,7 +160,7 @@ export function GanttChart({
                 y1={barTop - 4}
                 x2={gx}
                 y2={axisY}
-                stroke="#18222E"
+                stroke="var(--chart-grid)"
                 strokeWidth={1}
                 strokeDasharray="2 3"
               />
@@ -174,8 +174,8 @@ export function GanttChart({
             width={trackWidth}
             height={barHeight}
             rx={8}
-            fill="#0D0D12"
-            stroke="rgba(255,255,255,0.07)"
+            fill="var(--gantt-track-fill)"
+            stroke="var(--border)"
             strokeWidth={1}
           />
 
@@ -201,7 +201,7 @@ export function GanttChart({
                   ? 'CS'
                   : (seg.pid ?? '');
 
-            const textColor = seg.kind === 'process' ? '#0B0F14' : '#E8EEF5';
+            const textColor = seg.kind === 'process' ? '#09090B' : 'var(--text-primary)';
             const showLabel = width >= 22;
             const showDuration = !compact && width >= 46;
 
@@ -238,7 +238,7 @@ export function GanttChart({
                   rx={5}
                   fill={fill}
                   stroke={
-                    isSelected || isHighlighted ? '#E8EEF5' : '#080C10'
+                    isSelected || isHighlighted ? 'var(--text-primary)' : 'var(--gantt-seg-stroke)'
                   }
                   strokeWidth={isSelected || isHighlighted ? 2 : 1}
                 />
@@ -330,7 +330,7 @@ export function GanttChart({
             y1={axisY}
             x2={paddingX + trackWidth}
             y2={axisY}
-            stroke="#263341"
+            stroke="var(--border-strong)"
             strokeWidth={1}
           />
 
@@ -343,14 +343,14 @@ export function GanttChart({
                   y1={axisY - 4}
                   x2={tx}
                   y2={axisY + 4}
-                  stroke="#718096"
+                  stroke="var(--chart-axis)"
                   strokeWidth={1.25}
                 />
                 <text
                   x={tx}
                   y={axisY + 19}
                   textAnchor="middle"
-                  fill="#9AA9B8"
+                  fill="var(--chart-tick)"
                   fontSize={11}
                   fontWeight={500}
                   fontFamily="JetBrains Mono, monospace"

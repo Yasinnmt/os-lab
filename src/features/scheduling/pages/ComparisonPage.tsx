@@ -334,23 +334,23 @@ export function ComparisonPage() {
                     data={chartData}
                     margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                     <XAxis
                       dataKey="algorithm"
-                      stroke="#71717A"
-                      tick={{ fill: '#A1A1AA', fontSize: 12, fontFamily: 'JetBrains Mono' }}
+                      stroke="var(--chart-axis)"
+                      tick={{ fill: 'var(--chart-tick)', fontSize: 12, fontFamily: 'JetBrains Mono' }}
                     />
                     <YAxis
-                      stroke="#71717A"
-                      tick={{ fill: '#A1A1AA', fontSize: 12, fontFamily: 'JetBrains Mono' }}
+                      stroke="var(--chart-axis)"
+                      tick={{ fill: 'var(--chart-tick)', fontSize: 12, fontFamily: 'JetBrains Mono' }}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(129, 140, 248, 0.08)' }}
+                      cursor={{ fill: 'rgba(129, 140, 248, 0.1)' }}
                       contentStyle={{
-                        backgroundColor: '#111116',
-                        borderColor: 'rgba(255,255,255,0.12)',
+                        backgroundColor: 'var(--surface)',
+                        borderColor: 'var(--border-strong)',
                         borderRadius: '10px',
-                        color: '#F4F4F6',
+                        color: 'var(--text-primary)',
                         fontSize: '12px',
                         fontFamily: 'JetBrains Mono, monospace',
                       }}

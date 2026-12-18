@@ -97,7 +97,7 @@ export function ReferencePage() {
               </div>
 
               {doc.formula && (
-                <div className="p-3.5 rounded-[10px] bg-[#060609] border border-[#22D3EE]/30 space-y-1.5 shadow-[inset_0_1px_0_rgba(34,211,238,0.12)]">
+                <div className="p-3.5 rounded-[10px] bg-[var(--surface-track)] border border-[var(--info)]/30 space-y-1.5">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--info)]">
                     Mathematical Formula
                   </p>

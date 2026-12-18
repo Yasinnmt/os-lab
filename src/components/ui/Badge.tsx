@@ -9,17 +9,17 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral:
-    'bg-white/[0.04] text-[var(--text-secondary)] border-white/[0.09]',
+    'bg-[var(--surface-elevated)] text-[var(--text-secondary)] border-[var(--border)]',
   accent:
-    'bg-[#6366F1]/15 text-[#A5B4FC] border-[#818CF8]/30',
+    'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30',
   success:
-    'bg-[#10B981]/14 text-[#34D399] border-[#34D399]/25',
+    'bg-[var(--success)]/12 text-[var(--success)] border-[var(--success)]/25',
   warning:
-    'bg-[#F59E0B]/14 text-[#FBBF24] border-[#FBBF24]/25',
+    'bg-[var(--warning)]/12 text-[var(--warning)] border-[var(--warning)]/25',
   danger:
-    'bg-[#F43F5E]/14 text-[#FB7185] border-[#FB7185]/30',
+    'bg-[var(--danger)]/12 text-[var(--danger)] border-[var(--danger)]/30',
   info:
-    'bg-[#06B6D4]/14 text-[#22D3EE] border-[#22D3EE]/25',
+    'bg-[var(--info)]/12 text-[var(--info)] border-[var(--info)]/25',
 };
 
 export function Badge({ tone = 'neutral', className, ...props }: BadgeProps) {

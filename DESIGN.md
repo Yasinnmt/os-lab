@@ -807,9 +807,7 @@ Do not hide essential simulation information on mobile.
 
 # 18. Dark and Light Mode
 
-Dark mode is the approved theme for V1.
-
-**Decision (Approved):** V1 supports **dark mode only**, using centralized CSS design tokens so a future light theme can be added without rewriting components.
+**Decision (Approved & Implemented):** V1 supports both **Dark Mode** (Obsidian default) and **Light Mode** (Alabaster), switched via the header theme toggle and persisted in `localStorage` using centralized CSS design tokens.
 
 ---
 

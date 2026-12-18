@@ -44,7 +44,7 @@ export function DashboardPage() {
   return (
     <section aria-labelledby="dashboard-heading" className="space-y-8">
       {/* Hero Technical Workbench Intro */}
-      <div className="rounded-[16px] hero-surface border border-white/[0.1] overflow-hidden relative">
+      <div className="rounded-[16px] hero-surface border border-[var(--border)] overflow-hidden relative">
         <div className="bg-tech-grid p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -80,7 +80,7 @@ export function DashboardPage() {
           </div>
 
           {/* Live Authentic Engine Preview Card */}
-          <div className="rounded-[12px] bg-[#060609]/95 border border-white/[0.1] p-4 space-y-3.5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.85),0_0_30px_-10px_rgba(99,102,241,0.3)]">
+          <div className="rounded-[12px] bg-[var(--surface-track)] border border-[var(--border)] p-4 space-y-3.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.28)]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
