@@ -1,44 +1,61 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   Cpu,
   GitCompareArrows,
+  HardDrive,
   Layers,
   LayoutDashboard,
   Menu,
   Moon,
+  Search,
+  ShieldAlert,
   Sun,
-  Terminal,
+  Workflow,
   X,
 } from 'lucide-react';
+import { CommandPalette } from '@/components/layout/CommandPalette';
+import { OsLabLogo } from '@/components/shared/OsLabLogo';
 import { Badge } from '@/components/ui/Badge';
+import { ALLOCATION_ALGORITHM_METADATA, PAGE_REPLACEMENT_METADATA } from '@/core/memory/types';
+import { useDeadlockStore } from '@/features/deadlock/stores/deadlockStore';
+import { useMemoryStore } from '@/features/memory/stores/memoryStore';
 import { useSchedulingStore } from '@/features/scheduling/stores/schedulingStore';
+import { useSynchronizationStore } from '@/features/synchronization/stores/synchronizationStore';
 import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils/cn';
+
+type NavGroup = 'overview' | 'labs' | 'learn';
 
 interface NavItem {
   to: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
-  group: 'workspace' | 'learn';
+  group: NavGroup;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, group: 'workspace' },
-  { to: '/scheduling', label: 'CPU Scheduling', icon: Cpu, group: 'workspace' },
-  { to: '/comparison', label: 'Algorithm Comparison', icon: GitCompareArrows, group: 'workspace' },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, group: 'overview' },
+  { to: '/scheduling', label: 'CPU Scheduling', icon: Cpu, group: 'labs' },
+  { to: '/memory', label: 'Memory Management', icon: HardDrive, group: 'labs' },
+  { to: '/deadlock', label: 'Deadlock', icon: ShieldAlert, group: 'labs' },
+  { to: '/synchronization', label: 'Synchronization', icon: Workflow, group: 'labs' },
+  { to: '/comparison', label: 'Scheduling Comparison', icon: GitCompareArrows, group: 'learn' },
   { to: '/scenarios', label: 'Learning Scenarios', icon: Layers, group: 'learn' },
-  { to: '/reference', label: 'Algorithm Reference', icon: BookOpen, group: 'learn' },
+  { to: '/reference', label: 'Reference', icon: BookOpen, group: 'learn' },
 ];
 
 const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  '/': { title: 'Dashboard', subtitle: 'Overview & Quick Launch' },
+  '/': { title: 'Dashboard', subtitle: 'Multi-Module OS Lab Hub' },
   '/scheduling': { title: 'CPU Scheduling Lab', subtitle: 'Interactive Simulator' },
+  '/memory': { title: 'Memory Management Lab', subtitle: 'Paging & Allocation' },
+  '/deadlock': { title: 'Deadlock Lab', subtitle: "Banker's, RAG & Coffman" },
+  '/synchronization': { title: 'Process Synchronization Lab', subtitle: 'Dual-Mode Concurrency' },
   '/comparison': { title: 'Algorithm Comparison', subtitle: '5-Policy Benchmark' },
-  '/scenarios': { title: 'Learning Scenarios', subtitle: '7 Curated Workloads' },
-  '/reference': { title: 'Algorithm Reference', subtitle: 'Policies & Formulas' },
+  '/scenarios': { title: 'Learning Scenarios', subtitle: 'Curated OS Workloads' },
+  '/reference': { title: 'Reference', subtitle: 'Policies, Models & Formulas' },
 };
 
 function NavSection({
@@ -97,19 +114,174 @@ function NavSection({
   );
 }
 
-export function AppShell() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
+function HeaderContextBadges({ pathname }: { pathname: string }) {
   const processCount = useSchedulingStore((s) => s.processes.length);
   const algorithm = useSchedulingStore((s) => s.algorithm);
+  const memTab = useMemoryStore((s) => s.activeTab);
+  const prAlgorithm = useMemoryStore((s) => s.prAlgorithm);
+  const frameCount = useMemoryStore((s) => s.frameCount);
+  const allocAlgorithm = useMemoryStore((s) => s.allocAlgorithm);
+  const totalMemory = useMemoryStore((s) => s.totalMemory);
+  const deadlockTab = useDeadlockStore((s) => s.activeTab);
+  const safetyResult = useDeadlockStore((s) => s.safetyResult);
+  const ragDetection = useDeadlockStore((s) => s.ragDetection);
+  const coffmanResult = useDeadlockStore((s) => s.coffmanResult);
+  const syncProblem = useSynchronizationStore((s) => s.activeProblem);
+  const syncHistory = useSynchronizationStore((s) => s.history);
+  const syncState = syncHistory.states[syncHistory.currentIndex]!;
+
+  if (pathname === '/scheduling' || pathname === '/comparison') {
+    return (
+      <>
+        <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+          {processCount} {processCount === 1 ? 'proc' : 'procs'}
+        </Badge>
+        <Badge tone="accent" className="font-mono-tabular">
+          Policy: {algorithm}
+        </Badge>
+      </>
+    );
+  }
+
+  if (pathname === '/memory') {
+    return memTab === 'page-replacement' ? (
+      <>
+        <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+          {frameCount} {frameCount === 1 ? 'frame' : 'frames'}
+        </Badge>
+        <Badge tone="info" className="font-mono-tabular">
+          Module: Memory · {PAGE_REPLACEMENT_METADATA[prAlgorithm].name}
+        </Badge>
+      </>
+    ) : (
+      <>
+        <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+          {totalMemory} KB
+        </Badge>
+        <Badge tone="info" className="font-mono-tabular">
+          Module: Memory · {ALLOCATION_ALGORITHM_METADATA[allocAlgorithm].name}
+        </Badge>
+      </>
+    );
+  }
+
+  if (pathname === '/deadlock') {
+    if (deadlockTab === 'bankers') {
+      const isSafe = safetyResult?.isSafe ?? false;
+      return (
+        <>
+          <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+            Banker&apos;s
+          </Badge>
+          <Badge tone={isSafe ? 'success' : 'danger'} className="font-mono-tabular">
+            Module: Deadlock · {isSafe ? 'Safe' : 'Unsafe'}
+          </Badge>
+        </>
+      );
+    }
+    if (deadlockTab === 'rag') {
+      const status = ragDetection?.status ?? 'NO_DEADLOCK';
+      return (
+        <>
+          <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+            RAG · {ragDetection?.mode ?? 'single'}
+          </Badge>
+          <Badge
+            tone={
+              status === 'DEADLOCK'
+                ? 'danger'
+                : status === 'CYCLE_WITHOUT_DEADLOCK'
+                  ? 'warning'
+                  : 'success'
+            }
+            className="font-mono-tabular"
+          >
+            Module: Deadlock · {status === 'DEADLOCK' ? 'Deadlock' : status === 'CYCLE_WITHOUT_DEADLOCK' ? 'Safe Cycle' : 'Safe'}
+          </Badge>
+        </>
+      );
+    }
+    return (
+      <>
+        <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+          Coffman
+        </Badge>
+        <Badge
+          tone={coffmanResult.deadlocked ? 'danger' : 'success'}
+          className="font-mono-tabular"
+        >
+          Module: Deadlock · {coffmanResult.deadlocked ? 'Deadlock' : 'Prevented'}
+        </Badge>
+      </>
+    );
+  }
+
+  if (pathname === '/synchronization') {
+    const hasAnomaly = syncState.anomalies.length > 0;
+    const statusLabel = syncState.isDeadlocked
+      ? 'Deadlock'
+      : hasAnomaly
+        ? 'Anomaly'
+        : syncState.isComplete
+          ? 'Done'
+          : 'Active';
+    return (
+      <>
+        <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+          {syncProblem.replace('_', ' ')}
+        </Badge>
+        <Badge
+          tone={
+            syncState.isDeadlocked || hasAnomaly
+              ? 'danger'
+              : syncState.isComplete
+                ? 'success'
+                : 'info'
+          }
+          className="font-mono-tabular"
+        >
+          Module: Sync · {statusLabel}
+        </Badge>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
+        4 OS Modules
+      </Badge>
+      <Badge tone="accent" className="font-mono-tabular">
+        OS Lab v2.0
+      </Badge>
+    </>
+  );
+}
+
+export function AppShell() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const location = useLocation();
   const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const meta = ROUTE_META[location.pathname] ?? {
     title: 'OS Lab',
-    subtitle: 'CPU Scheduling',
+    subtitle: 'Operating Systems Laboratory',
   };
 
-  const workspaceItems = NAV_ITEMS.filter((i) => i.group === 'workspace');
+  const overviewItems = NAV_ITEMS.filter((i) => i.group === 'overview');
+  const labItems = NAV_ITEMS.filter((i) => i.group === 'labs');
   const learnItems = NAV_ITEMS.filter((i) => i.group === 'learn');
 
   return (
@@ -121,24 +293,21 @@ export function AppShell() {
         className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-[var(--border)] backdrop-blur-xl sticky top-0 h-screen"
       >
         <div className="h-14 px-4 flex items-center gap-3 border-b border-[var(--border-subtle)]">
-          <div className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#6366F1] to-[#22D3EE] p-[1px] shadow-[0_0_16px_-4px_rgba(99,102,241,0.55)]">
-            <div className="w-full h-full rounded-[8px] bg-[var(--surface)] flex items-center justify-center">
-              <Terminal className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-            </div>
-          </div>
+          <OsLabLogo className="w-8 h-8 shrink-0 drop-shadow-[0_0_10px_rgba(99,102,241,0.35)]" />
           <div className="flex flex-col">
             <span className="text-sm font-bold tracking-tight text-[var(--text-primary)] leading-none">
               OS Lab
             </span>
             <span className="text-[11px] text-[var(--text-muted)] mt-1 leading-none font-mono-tabular">
-              kernel.sched.v1
+              kernel.oslab.v2
             </span>
           </div>
         </div>
 
-        <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
-          <NavSection title="Workspace" items={workspaceItems} />
-          <NavSection title="Learn" items={learnItems} />
+        <nav className="flex-1 p-3.5 space-y-5 overflow-y-auto">
+          <NavSection title="Overview" items={overviewItems} />
+          <NavSection title="OS Labs" items={labItems} />
+          <NavSection title="Explore & Learn" items={learnItems} />
         </nav>
 
         <div className="p-3.5 border-t border-[var(--border-subtle)]">
@@ -156,7 +325,7 @@ export function AppShell() {
               </span>
             </div>
             <p className="text-[11px] text-[var(--text-muted)] font-mono-tabular">
-              5 Policies · Deterministic
+              4 OS Modules · Deterministic
             </p>
           </div>
         </div>
@@ -177,7 +346,7 @@ export function AppShell() {
           <aside className="relative w-64 max-w-[82vw] bg-[var(--surface)] border-r border-[var(--border)] flex flex-col z-10">
             <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2.5">
-                <Terminal className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                <OsLabLogo className="w-7 h-7 shrink-0" />
                 <span className="text-sm font-bold text-[var(--text-primary)]">OS Lab</span>
               </div>
               <button
@@ -189,14 +358,19 @@ export function AppShell() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
+            <nav className="flex-1 p-3.5 space-y-5 overflow-y-auto">
               <NavSection
-                title="Workspace"
-                items={workspaceItems}
+                title="Overview"
+                items={overviewItems}
                 onNavigate={() => setMobileMenuOpen(false)}
               />
               <NavSection
-                title="Learn"
+                title="OS Labs"
+                items={labItems}
+                onNavigate={() => setMobileMenuOpen(false)}
+              />
+              <NavSection
+                title="Explore & Learn"
                 items={learnItems}
                 onNavigate={() => setMobileMenuOpen(false)}
               />
@@ -232,12 +406,17 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Badge tone="neutral" className="font-mono-tabular hidden sm:inline-flex">
-              {processCount} {processCount === 1 ? 'proc' : 'procs'}
-            </Badge>
-            <Badge tone="accent" className="font-mono-tabular">
-              Policy: {algorithm}
-            </Badge>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open quick jump command palette"
+              className="hidden md:inline-flex items-center gap-2 h-8 px-2.5 rounded-[7px] bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] text-xs transition-colors cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Quick jump</span>
+              <span className="kbd-chip">Ctrl K</span>
+            </button>
+            <HeaderContextBadges pathname={location.pathname} />
             <button
               type="button"
               onClick={toggleTheme}
@@ -266,6 +445,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

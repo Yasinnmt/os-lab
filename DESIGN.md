@@ -1,7 +1,7 @@
 # OS Lab — UI/UX Design System
 
-**Version:** 1.0  
-**Status:** Recommended Design Specification  
+**Version:** 2.0  
+**Status:** Approved Multi-Module Design Specification  
 **Product:** OS Lab  
 **Interface Language:** English  
 **Design Direction:** Professional, Minimal, Technical, Educational
@@ -313,45 +313,48 @@ Use a sidebar-based application layout.
 
 ### Sidebar
 
-Contains:
+Contains three clean, scannable groups:
 
-- OS Lab logo / wordmark.
-- Dashboard.
-- CPU Scheduling.
-- Algorithm Comparison.
-- Learning Scenarios.
-- Algorithm Reference.
+- **Header:** OS Lab logo / wordmark (`kernel.oslab.v2`).
+- **Overview:**
+  - Dashboard (`/`)
+- **OS Labs:**
+  - CPU Scheduling (`/scheduling`)
+  - Memory Management (`/memory`)
+  - Deadlock (`/deadlock`)
+  - Synchronization (`/synchronization`)
+- **Explore & Learn:**
+  - Scheduling Comparison (`/comparison`)
+  - Learning Scenarios (`/scenarios`)
+  - Reference (`/reference`)
 
-Sidebar should be compact and unobtrusive.
+Sidebar should remain compact and unobtrusive. Sub-labs inside Memory, Deadlock, and Synchronization use in-page tabs rather than crowding the sidebar.
 
 ### Main Content
 
 Contains:
 
-- Page title.
-- Page description where relevant.
-- Main interactive content.
-- Supporting panels.
+- Page title and concise module description.
+- In-page sub-lab tabs where applicable.
+- Main interactive workspace and supporting panels.
 
-### Header
+### Header (Context-Aware)
 
-A compact header may contain:
+A compact sticky header contains:
 
-- Current page context.
-- Relevant global actions.
-- Theme controls only if theme switching is approved.
+- Current page title and breadcrumb/subtitle.
+- **Context-aware status badges** reflecting the currently active module (e.g., Process count & Policy in Scheduling; Algorithm & Frame count in Memory; Safe/Unsafe badge in Deadlock; Problem & Active/Deadlock/Race badge in Synchronization).
+- Dark / Light theme toggle.
 
-Avoid adding unnecessary profile or account controls because authentication is outside V1.
+Avoid adding unnecessary profile or account controls because authentication is outside V2.
 
 ## 7.2 Dashboard Layout
 
-The dashboard should provide:
+The dashboard acts as the **Multi-Module OS Lab Hub**, providing:
 
-- Product introduction.
-- Quick access to CPU Scheduling Lab.
-- Overview of supported algorithms.
-- Entry point to learning scenarios.
-- Entry point to algorithm references.
+- Concise product introduction.
+- Four structured **Module Launch Cards** (CPU Scheduling, Memory Management, Deadlock, Process Synchronization) with key algorithm/problem badges and direct launch actions.
+- Quick access to Unified Learning Scenarios and Reference Guides.
 
 Do not create artificial analytics or fake user progress statistics.
 
@@ -564,6 +567,78 @@ Use:
 - Appropriate label density.
 
 Do not compress long simulations until all segments become unreadable.
+
+---
+
+# 9B. V2 Module Visual & Workspace Specifications
+
+All V2 modules strictly reuse the established color palette, typography (`Inter` + `JetBrains Mono` with tabular numerals), 4px spacing scale, card/border tokens, and semantic color conventions from Sections 3–8.
+
+## 9B.1 Memory Management Workspace (`/memory`)
+
+Uses two primary in-page tabs: **Page Replacement** and **Contiguous Allocation** (each with an integrated Comparison view).
+
+### Page Replacement Frame Table Grid
+
+- Horizontal scrollable matrix: columns = reference string steps (`t = 0..N-1`), rows = `Reference`, `Frame 0..K-1`, `Status (Hit / Fault)`, `Evicted`.
+- Active step column is highlighted with an Accent border/tint.
+- **Hit** cells use `Success` (`#34D399` / `#059669`) subtle tint + `H` badge; **Fault** cells use `Danger` (`#FB7185` / `#DC2626`) subtle tint + `F` badge (never color alone).
+- **Clock (Second Chance)** mode displays a compact `R=1` / `R=0` pill next to each resident page and a clear arrow marker for the current **Clock Hand** frame.
+- **LFU** mode displays a compact `f=N` frequency badge on each resident page.
+- **Belady's Anomaly Chart** (Recharts): Line chart plotting `Frame Count` (X-axis) vs `Page Faults` (Y-axis) for FIFO, LRU, and OPT, with an explicit callout annotation whenever FIFO faults increase with more frames.
+
+### Contiguous Memory Allocation SVG Map
+
+- Horizontal proportional **SVG Memory Bar** spanning `0` to `Total Memory Size` with address ruler ticks below.
+- Allocated process blocks use the deterministic **Process Color System** (Section 4) with PID and size labels (and hover tooltips for narrow blocks showing `[start, end)` address bounds).
+- Free holes use a muted neutral surface (`#334155` dark / `#E2E8F0` light) with subtle diagonal hatching and `FREE (size)` labels.
+- **Compaction** action and **Failed Allocation** banners use `Info` and `Danger` semantic tokens respectively.
+
+## 9B.2 Deadlock Workspace (`/deadlock`)
+
+Uses three in-page tabs: **Banker's Algorithm**, **RAG & Detection**, and **4 Coffman Conditions**.
+
+### Banker's Algorithm Matrices
+
+- Structured tabular grid displaying `Allocation`, `Max`, auto-calculated `Need` (read-only muted surface), and `Available` / `Work` vectors in `JetBrains Mono`.
+- During step-by-step Safety execution:
+  - Currently evaluated process row is highlighted with `Accent`.
+  - Finished processes display a `Success` check badge and appear in the live **Safe Sequence** pill strip (`P1 -> P3 -> P0 ...`).
+  - Failed `Need[i] > Work` checks highlight the specific bottleneck resource cell in `Warning` / `Danger`.
+- **Resource Request Panel** presents a 3-stage verification checklist (`Request <= Need`, `Request <= Available`, `Tentative Safety Check`) with a clear **Granted** (`Success`) or **Denied / Rolled Back** (`Danger`) verdict banner.
+
+### Resource Allocation Graph (RAG) Interactive SVG
+
+- **Process Nodes:** Circles with PID label and consistent process border/fill accent.
+- **Resource Nodes:** Rounded rectangles containing 1–5 small filled/hollow dots indicating total vs allocated instances.
+- **Assignment Edge (`R -> P`):** Solid directed arrow.
+- **Request Edge (`P -> R`):** Dashed directed arrow.
+- **Detection Highlighting:**
+  - True **Deadlock** processes and cycle edges highlight in `Danger` (`#FB7185` / `#DC2626`) with a status banner listing deadlocked PIDs.
+  - **Cycle without Deadlock** (multi-instance safe cycle) highlights in `Warning` (`#FBBF24`) with an educational explanation of why no deadlock exists.
+
+### Four Coffman Conditions Explorer
+
+- Four structured condition cards (`Mutual Exclusion`, `Hold and Wait`, `No Preemption`, `Circular Wait`), each showing active/broken status badge, a toggle to enable its OS prevention mechanism, and a concise trade-off note.
+- Paired with a compact live step-by-step trace of a resource-acquisition scenario that transitions from **Deadlock** (all 4 active) to **Deadlock-Free** when any condition is broken.
+
+## 9B.3 Process Synchronization Workspace (`/synchronization`)
+
+Uses four in-page tabs: **Race Condition**, **Producer-Consumer**, **Readers-Writers**, and **Dining Philosophers**.
+
+### Dual Control Bar (Playback + Manual Interleaving)
+
+- Standard Playback Controls (`Play`, `Pause`, `Previous Step`, `Next Step`, `Reset`, `Speed`) alongside a dedicated **"Manual Thread Stepper"** bar with one action button per thread (`Step T1`, `Step T2`, ...).
+- Blocked or Completed threads render disabled stepper buttons with an explicit reason badge (e.g., `Blocked on mutex`).
+
+### Thread Instruction & Synchronization State Panels
+
+- **Thread Cards:** Each thread displays its state badge (`Ready`, `Running`, `Blocked`, `Completed`), local register values (when relevant), and a compact pseudo-instruction list with an arrow/highlight on the current Program Counter (`PC`).
+- **Semaphore / Mutex Panel:** Shows each lock/semaphore's integer value or owner and its ordered **FIFO Blocked Queue** as horizontal PID chips.
+- **Problem-Specific SVG Diagrams:**
+  - **Producer-Consumer:** SVG Circular Buffer with indexed slots, occupied item badges, and `in` / `out` pointer arrows.
+  - **Dining Philosophers:** SVG Circular Table with `N` philosopher nodes (color + text badge for `Thinking`, `Hungry`, `Eating`, `Blocked`) and `N` forks positioned between them showing fork ownership.
+- **Anomaly Banners:** High-visibility semantic callouts when **Race Condition / Lost Update**, **Mutual Exclusion Violation**, **Deadlock**, or **Starvation** occurs.
 
 ---
 
@@ -854,7 +929,7 @@ Users should not need to rely exclusively on visual interpretation.
 
 # 21. Final Design Direction
 
-OS Lab should look and behave like a professional technical learning workspace.
+OS Lab should look and behave like a professional technical learning workspace across all four Operating Systems domains (CPU Scheduling, Memory Management, Deadlock, and Process Synchronization).
 
 The visual experience should communicate:
 
@@ -864,9 +939,7 @@ The visual experience should communicate:
 - Educational clarity.
 - Reliability.
 
-The CPU Scheduling Lab is the primary experience.
-
-The Gantt Chart, Ready Queue, simulation controls, and performance analysis must receive the most attention during implementation.
+Custom SVG visualizations (Gantt Chart, Memory Map, Resource Allocation Graph, Circular Buffer, Dining Philosophers Table) and structured tabular views (Frame Table, Banker's Matrices, Metrics Tables) must prioritize accuracy and readability over visual decoration.
 
 Do not sacrifice usability or algorithmic clarity for visual effects.
 
@@ -878,15 +951,13 @@ Do not sacrifice usability or algorithmic clarity for visual effects.
 |---|---|
 | Professional and minimal style | Approved |
 | English interface | Approved |
-| Dark-first design | Recommended |
-| Exact color palette | Recommended |
-| Inter typography | Recommended |
-| JetBrains Mono for technical data | Recommended |
-| 4px spacing system | Recommended |
-| Sidebar navigation | Recommended |
-| Custom SVG Gantt Chart | Approved |
-| Recharts for metrics | Approved |
-| Lucide icons | Recommended |
-| Light theme | Needs Decision |
-| Animation timing | Recommended |
+| Dark-first design + Light Mode toggle | Approved |
+| Exact color palette (Obsidian & Alabaster) | Approved |
+| Inter typography + JetBrains Mono for technical data | Approved |
+| 4px spacing system | Approved |
+| Modular multi-lab sidebar + context-aware header | Approved (V2) |
+| Custom SVG visualizations (Gantt, Memory Map, RAG, Buffer, Philosophers) | Approved (V1/V2) |
+| Recharts for statistical & Belady's Anomaly charts | Approved (V1/V2) |
+| Lucide icons | Approved |
+| Animation timing | Approved |
 | Responsive desktop/mobile | Approved |

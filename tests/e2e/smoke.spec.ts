@@ -33,7 +33,7 @@ test.describe('OS Lab Critical User Journeys (T-33)', () => {
     await expect(page.getByText(/Step 1 \//)).toBeVisible();
 
     // 5. Algorithm Comparison
-    await page.getByRole('link', { name: 'Algorithm Comparison' }).click();
+    await page.getByRole('link', { name: 'Scheduling Comparison' }).click();
     await expect(page.getByRole('heading', { name: 'Algorithm Comparison' })).toBeVisible();
     await expect(page.getByText('System Metrics Comparison')).toBeVisible();
 
@@ -44,7 +44,7 @@ test.describe('OS Lab Critical User Journeys (T-33)', () => {
     await expect(page.getByRole('heading', { name: 'CPU Scheduling Lab' })).toBeVisible();
 
     // 7. Algorithm Reference
-    await page.getByRole('link', { name: 'Algorithm Reference' }).click();
+    await page.getByRole('link', { name: 'Reference' }).click();
     await expect(page.getByRole('heading', { name: 'Algorithm Reference' })).toBeVisible();
   });
 });

@@ -1,7 +1,7 @@
 # OS Lab — AI Coding Agent Instructions
 
 **Project:** OS Lab  
-**Document Version:** 1.0  
+**Document Version:** 2.0  
 **Target Agent:** Gemini / Antigravity / Compatible AI Coding Agents
 
 ---
@@ -10,25 +10,20 @@
 
 OS Lab is an interactive educational web application for learning Operating Systems concepts.
 
-The current development scope is limited to the CPU Scheduling module.
+**Version 1.0 (Completed)** delivered the **CPU Scheduling** module (FCFS, SPN, HRRN, Round Robin, SRTF).
 
-The application allows students to:
+**Version 2.0 (Active Scope)** expands OS Lab into a multi-module Operating Systems laboratory covering four modules while preserving V1 CPU Scheduling intact:
 
-- Create and manage process datasets.
-- Execute five CPU scheduling algorithms.
-- Visualize execution through Gantt Charts.
-- Inspect simulations step by step.
-- Understand scheduling decisions.
-- Analyze process and system performance metrics.
-- Compare algorithms.
-- Load educational scenarios.
-- Export simulation results.
+1. **CPU Scheduling** (V1 — preserved, no breaking changes)
+2. **Memory Management** (Page Replacement: FIFO, OPT, LRU, Clock, LFU + Belady's Anomaly; Contiguous Allocation: First Fit, Best Fit, Worst Fit, Next Fit + Coalescing & Compaction)
+3. **Deadlock** (Banker's Algorithm Safety & Resource Request; Resource Allocation Graph & Single/Multi-Instance Detection; 4 Coffman Conditions Prevention Explorer)
+4. **Process Synchronization** (Critical Section & Race Condition, Producer-Consumer, Readers-Writers, Dining Philosophers — with Deterministic Playback and Manual Thread Interleaving)
 
-The primary engineering priority is correctness of the simulation engine.
+The primary engineering priority across all modules is **algorithmic correctness and deterministic simulation behavior**.
 
 Do not prioritize visual effects over algorithmic correctness.
 
-The project must remain modular and maintainable so future Operating Systems modules can be added without rewriting the existing core.
+The project must remain modular and maintainable so future Operating Systems modules (V3+) can be added without rewriting existing cores.
 
 ## 1.1 Source of Truth
 
@@ -83,7 +78,7 @@ Use the following approved technology stack.
 
 Do not introduce additional frameworks or libraries without justification and approval.
 
-Do not introduce a backend or database in V1.
+Do not introduce a backend or database in V1 or V2.
 
 ---
 
@@ -209,6 +204,22 @@ Responsibilities include:
 
 All visualizations must represent the same underlying simulation state.
 
+## 3.7 V2 Domain Engines (Memory, Deadlock, Synchronization)
+
+Each V2 module must follow the same strict separation of concerns as V1 CPU Scheduling:
+
+- **Memory Management Engine (`src/core/memory/`):**
+  - Pure, deterministic implementations of Page Replacement (FIFO, OPT, LRU, Clock, LFU) and Contiguous Allocation (First Fit, Best Fit, Worst Fit, Next Fit).
+  - Belady's Anomaly sweep and multi-algorithm comparison must delegate directly to the pure algorithm functions without duplicating logic.
+  - Enforce memory invariants (no overlapping blocks, contiguous address span `[0, totalMemory)`).
+- **Deadlock Engine (`src/core/deadlock/`):**
+  - Pure, deterministic Banker's Algorithm (Safety check + Resource Request validation/tentative allocation/rollback), RAG Single-Instance Cycle Detection, Multi-Instance Matrix Deadlock Detection, and Coffman Prevention trace generator.
+  - Matrix validation must reject invalid states (`Allocation > Max`, negative entries, assignment edges exceeding resource instances).
+- **Process Synchronization Engine (`src/core/synchronization/`):**
+  - Pure state-transition machine operating on discrete atomic instructions with strict FIFO semaphore/mutex wait queues (`D-16`).
+  - Must expose both `stepThread(state, threadId)` (for Manual Thread Interleaving) and `stepNextDeterministic(state, schedulePolicy)` (for Auto/Step Playback), returning an immutable next state so `Previous Step` / Undo works identically in both modes.
+  - Automatic detection of Race Conditions (Lost Update / concurrent CS), Deadlock (all incomplete threads blocked), and Starvation warnings must live in the pure engine, never in React components.
+
 ---
 
 # 4. Recommended Project Structure
@@ -237,28 +248,41 @@ os-lab/
 │   │   └── shared/
 │   │
 │   ├── features/
-│   │   └── scheduling/
+│   │   ├── scheduling/
+│   │   │   ├── components/
+│   │   │   ├── pages/
+│   │   │   └── stores/
+│   │   ├── memory/
+│   │   │   ├── components/
+│   │   │   ├── pages/
+│   │   │   └── stores/
+│   │   ├── deadlock/
+│   │   │   ├── components/
+│   │   │   ├── pages/
+│   │   │   └── stores/
+│   │   └── synchronization/
 │   │       ├── components/
 │   │       ├── pages/
-│   │       ├── hooks/
-│   │       ├── stores/
-│   │       └── types/
+│   │       └── stores/
 │   │
 │   ├── core/
 │   │   ├── scheduling/
-│   │   │   ├── algorithms/
-│   │   │   │   ├── fcfs.ts
-│   │   │   │   ├── spn.ts
-│   │   │   │   ├── hrrn.ts
-│   │   │   │   ├── rr.ts
-│   │   │   │   └── srtf.ts
-│   │   │   │
-│   │   │   ├── engine/
-│   │   │   ├── events/
+│   │   ├── memory/
+│   │   │   ├── pageReplacement/
+│   │   │   ├── allocation/
 │   │   │   └── types/
-│   │   │
+│   │   ├── deadlock/
+│   │   │   ├── bankers/
+│   │   │   ├── rag/
+│   │   │   ├── coffman/
+│   │   │   └── types/
+│   │   ├── synchronization/
+│   │   │   ├── engine/
+│   │   │   ├── problems/
+│   │   │   └── types/
 │   │   ├── metrics/
 │   │   ├── validation/
+│   │   ├── export/
 │   │   └── datasets/
 │   │
 │   ├── data/
@@ -601,16 +625,13 @@ Use React Testing Library for:
 
 ## 13.4 End-to-End Tests
 
-Use Playwright for critical user journeys:
+Use Playwright for critical user journeys across all V1 and V2 modules:
 
-1. Create a process dataset.
-2. Run FCFS simulation.
-3. Run SRTF step by step.
-4. Navigate backward and forward.
-5. Compare all five algorithms.
-6. Load a preset scenario.
-7. Generate a random dataset.
-8. Export simulation results.
+1. V1 CPU Scheduling journeys (create dataset, run FCFS, step SRTF, compare, load preset, random generate, export).
+2. Memory Management journeys (run Page Replacement & verify Belady's Anomaly, run Contiguous Allocation with Coalescing & Compaction, compare algorithms, export).
+3. Deadlock journeys (run Banker's Safety & Resource Request, build/detect deadlock and safe multi-instance cycle in RAG, toggle Coffman Prevention conditions).
+4. Process Synchronization journeys (reproduce Lost Update without Mutex and prevent with Mutex, step Producer-Consumer, Readers-Writers, and Dining Philosophers in both Auto and Manual Thread Interleaving modes).
+5. Unified navigation journeys (Dashboard launch cards, unified Scenarios & Reference filtering across all 4 modules).
 
 ## 13.5 Test Quality Rules
 
@@ -790,11 +811,9 @@ Do not independently introduce:
 
 - AI features.
 - Authentication.
-- Cloud storage.
-- Additional scheduling algorithms.
-- Additional Operating Systems modules.
-- Unapproved visualization features.
-- Unapproved product functionality.
+- Cloud storage or backend services.
+- Unapproved Operating Systems modules beyond the four approved modules (CPU Scheduling, Memory Management, Deadlock, Process Synchronization) — e.g., Disk Scheduling, File Systems, or TLB Bit-Level Paging.
+- Unapproved visualization features or unapproved product functionality.
 
 Implement only approved requirements.
 

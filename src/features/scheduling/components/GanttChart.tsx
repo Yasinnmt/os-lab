@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type RefObject } from 'react';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import type { ExecutionSegment } from '@/core/scheduling/types';
 
@@ -22,6 +23,8 @@ export function GanttChart({
   const patternPrefix = useId().replace(/:/g, '');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusedPid, setFocusedPid] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<number>(1);
   const inspectedId = hoveredId ?? selectedId;
 
   const maxEnd = useMemo(() => {
@@ -29,13 +32,15 @@ export function GanttChart({
     return Math.max(totalDuration ?? 0, segEnd, currentTime ?? 0, 1);
   }, [segments, totalDuration, currentTime]);
 
-  const unitWidth = useMemo(() => {
+  const baseUnitWidth = useMemo(() => {
     if (maxEnd <= 10) return 64;
     if (maxEnd <= 20) return 48;
     if (maxEnd <= 35) return 36;
     if (maxEnd <= 60) return 28;
     return 22;
   }, [maxEnd]);
+
+  const unitWidth = Math.round(baseUnitWidth * (compact ? 1 : zoom));
 
   const paddingX = 24;
   const barTop = compact ? 18 : 28;
@@ -104,8 +109,49 @@ export function GanttChart({
       ? paddingX + currentTime * unitWidth
       : null;
 
+  const activeFocusPid =
+    focusedPid ??
+    (inspectedSegment?.kind === 'process' ? inspectedSegment.pid ?? null : null);
+
   return (
     <div className="space-y-3">
+      {!compact && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tabular text-[var(--text-muted)]">
+          <span>
+            Timeline: 0 → {segments[segments.length - 1]!.endTime}u · {segments.length}{' '}
+            {segments.length === 1 ? 'segment' : 'segments'}
+          </span>
+          <div className="inline-flex items-center gap-1 rounded-[7px] bg-[var(--surface-elevated)] border border-[var(--border)] p-0.5">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))}
+              disabled={zoom <= 0.75}
+              aria-label="Zoom out Gantt chart"
+              className="p-1 rounded-[5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
+            >
+              <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              className="px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              title="Reset zoom"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(1.75, Number((z + 0.25).toFixed(2))))}
+              disabled={zoom >= 1.75}
+              aria-label="Zoom in Gantt chart"
+              className="p-1 rounded-[5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
+            >
+              <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[var(--surface-track)] p-3">
         <svg
           ref={svgRef}
@@ -186,6 +232,9 @@ export function GanttChart({
             const isSelected = inspectedId === seg.id;
             const isHighlighted =
               highlightLastSegment && idx === segments.length - 1;
+            const isDimmed =
+              activeFocusPid !== null &&
+              (seg.kind !== 'process' || seg.pid !== activeFocusPid);
 
             const fill =
               seg.kind === 'idle'
@@ -228,7 +277,8 @@ export function GanttChart({
                     setSelectedId((prev) => (prev === seg.id ? null : seg.id));
                   }
                 }}
-                className="cursor-pointer outline-none"
+                className="cursor-pointer outline-none transition-opacity duration-150"
+                style={{ opacity: isDimmed ? 0.28 : 1 }}
               >
                 <rect
                   x={x + 1}
@@ -366,18 +416,30 @@ export function GanttChart({
       {/* Legend & Segment Inspector Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
-          {processLegend.map(([pid, color]) => (
-            <span
-              key={pid}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-subtle)] font-mono-tabular text-[11px]"
-            >
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: color }}
-              />
-              {pid}
-            </span>
-          ))}
+          {processLegend.map(([pid, color]) => {
+            const isPidFocused = focusedPid === pid;
+            return (
+              <button
+                key={pid}
+                type="button"
+                onClick={() => setFocusedPid((prev) => (prev === pid ? null : pid))}
+                onMouseEnter={() => setFocusedPid(pid)}
+                onMouseLeave={() => setFocusedPid((prev) => (prev === pid ? null : prev))}
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] border font-mono-tabular text-[11px] transition-colors cursor-pointer ${
+                  isPidFocused
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--text-primary)]'
+                    : 'bg-[var(--surface-elevated)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                }`}
+                title={`Highlight all ${pid} segments`}
+              >
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: color }}
+                />
+                {pid}
+              </button>
+            );
+          })}
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[11px]">
             <span className="w-2.5 h-2.5 rounded-[3px] bg-[#334155] border border-[var(--border)]" />
             Idle

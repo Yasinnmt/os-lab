@@ -1,7 +1,7 @@
 # OS Lab — Product Requirements Document
 
-**Version:** 1.0  
-**Status:** MVP Specification  
+**Version:** 2.0  
+**Status:** V1 Complete (CPU Scheduling) · V2 Specification Approved (Memory Management, Deadlock, Process Synchronization)  
 **Product Type:** Web Application  
 **Primary Language:** English  
 **Target Platform:** Desktop and Mobile Web
@@ -18,9 +18,13 @@ OS Lab
 
 OS Lab is an interactive educational web application designed to help computer science students understand Operating Systems concepts through simulation, visualization, and experimentation.
 
-The first release focuses exclusively on CPU Scheduling.
+**Version 1.0 (Completed)** established the architectural foundation and delivered the **CPU Scheduling** module (FCFS, SPN, HRRN, Round Robin, SRTF).
 
-Students can create process datasets, execute different CPU scheduling algorithms, observe their behavior through interactive visualizations, inspect execution decisions step by step, and compare algorithm performance using standardized metrics.
+**Version 2.0** expands OS Lab into a unified, multi-module Operating Systems learning platform by adding three core OS modules while preserving V1 CPU Scheduling intact:
+
+1. **Memory Management** (Page Replacement & Contiguous Memory Allocation)
+2. **Deadlock** (Banker's Algorithm, Resource Allocation Graph & Detection, Four Coffman Conditions Prevention)
+3. **Process Synchronization** (Critical Section & Race Condition, Producer-Consumer, Readers-Writers, Dining Philosophers with Deterministic Playback and Manual Thread Interleaving)
 
 ## 1.3 Product Vision
 
@@ -829,54 +833,245 @@ The first release includes:
 
 - Web application.
 - English interface.
-- Professional and minimal visual direction.
+- Professional and minimal visual direction (Dark and Light themes).
 - Responsive desktop and mobile layouts.
 - Client-side simulation.
 - No authentication required.
-- No backend required for V1.
-- No persistent database required for V1.
+- No backend required.
+- No persistent database required.
+
+---
+
+# 9B. Version 2.0 Functional Requirements
+
+V2 preserves all V1 CPU Scheduling requirements (`FR-01` through `FR-14`) without breaking existing routes or behavior, and introduces the following requirements.
+
+## FR-15: Multi-Module Platform Shell, Dashboard, and Unified Learn Hub
+
+### Requirements
+
+- Upgrade the application shell to a modular sidebar navigation:
+  - **Overview:** `Dashboard` (`/`) — unified multi-module hub with quick-launch cards and concise module summaries for all four OS Labs.
+  - **OS Labs:** `CPU Scheduling` (`/scheduling`), `Memory Management` (`/memory`), `Deadlock` (`/deadlock`), `Process Synchronization` (`/synchronization`).
+  - **Explore & Learn:** `Scheduling Comparison` (`/comparison`), `Learning Scenarios` (`/scenarios`), `Reference` (`/reference`).
+- Each new lab (`/memory`, `/deadlock`, `/synchronization`) organizes its sub-labs via clear internal tabs.
+- Upgrade the top header to be **context-aware**, displaying live summary badges for the currently active module (e.g., active algorithm/frame count in Memory, Safe/Unsafe state in Deadlock, active problem/mode in Synchronization) alongside the Dark/Light theme toggle.
+- Upgrade `/scenarios` and `/reference` to support all four OS modules with module filter tabs (`All`, `CPU Scheduling`, `Memory`, `Deadlock`, `Synchronization`). Loading a scenario from `/scenarios` navigates directly to the relevant lab and tab with the dataset preloaded.
+
+### Acceptance Criteria
+
+- All V1 routes continue to function without regression.
+- Users can navigate seamlessly across all four OS modules on desktop and mobile.
+- Header status badges dynamically reflect the active module.
+- Unified Scenarios and Reference pages accurately filter and load content for all four modules.
+
+---
+
+## FR-16: Memory Management — Page Replacement
+
+### Supported Algorithms (5)
+
+1. **FIFO** — First-In, First-Out.
+2. **Optimal (OPT / Belady)** — Replaces the page that will not be used for the longest period in the future.
+3. **LRU** — Least Recently Used.
+4. **Clock (Second Chance)** — Circular frame buffer with reference bit (`R = 0 | 1`) and moving clock hand pointer.
+5. **LFU** — Least Frequently Used (with LRU tie-breaking among equally infrequent pages).
+
+### Requirements
+
+- Configurable **Frame Count** (integer, `1` to `10`) and **Page Reference String** (comma/space-separated non-negative integers).
+- Random Reference String Generator (configurable length, page range, locality/working-set bias option).
+- Full and deterministic **Step-by-Step Simulation** (`Play`, `Pause`, `Next Step`, `Previous Step`, `Reset`, `Speed`).
+- Visual **Frame Table Grid** showing frame contents at every step, **Page Hit** vs **Page Fault** badges, victim page evicted, Clock hand position & reference bits (for Clock), and frequency counts (for LFU).
+- Decision explanation panel explaining *why* a hit occurred or *which* page was evicted and why.
+- Metrics: Total References, Page Faults, Page Hits, Fault Rate (%), Hit Ratio (%).
+- **Algorithm Comparison**: Run all 5 algorithms on the identical reference string and frame count, comparing metrics in a table and bar chart.
+- **Belady's Anomaly Explorer**: Chart plotting **Page Faults vs. Frame Count** (`1..maxFrames`) across FIFO, LRU, and OPT, visually highlighting frame increments where FIFO faults increase.
+- Export: CSV (step-by-step frame table & metrics summary) and PNG (Belady / comparison chart or frame grid).
+
+### Acceptance Criteria
+
+- All 5 algorithms produce mathematically correct, deterministic results matching textbook definitions.
+- Belady's Anomaly preset (`1,2,3,4,1,2,5,1,2,3,4,5` for 3 vs 4 frames in FIFO) reproduces 9 faults at 3 frames and 10 faults at 4 frames.
+- Step-by-step forward/backward navigation restores exact frame, reference-bit, clock-hand, and frequency states.
+
+---
+
+## FR-17: Memory Management — Contiguous Memory Allocation
+
+### Supported Algorithms (4)
+
+1. **First Fit** — First free hole large enough from the start of memory.
+2. **Best Fit** — Smallest free hole large enough.
+3. **Worst Fit** — Largest free hole.
+4. **Next Fit** — First free hole large enough starting from the last allocation pointer (wrapping around).
+
+### Requirements
+
+- Configurable **Total Memory Size** (positive integer, e.g. KB) and an ordered **Workload of Operations** (`Allocate(PID, size)` and `Deallocate(PID)`), plus ability to edit/reorder/add/remove operations.
+- Automatic **Adjacent Hole Coalescing** immediately upon `Deallocate`.
+- Explicit **Compaction** operation (can be triggered manually or as a workload step) that consolidates all free holes into a single contiguous free block at the high-address end while preserving allocated process order.
+- Interactive **SVG Memory Map** showing proportional address ranges, allocated process blocks (with consistent colors and address bounds), free holes, and failure indicators when an allocation fails due to insufficient contiguous space (External Fragmentation).
+- Full and **Step-by-Step Simulation** (`Play`, `Pause`, `Next Step`, `Previous Step`, `Reset`, `Speed`) with decision explanations.
+- Metrics: Allocated Memory, Free Memory, Memory Utilization (%), Number of Free Holes, Largest Free Hole, **External Fragmentation** (total free memory when a request fails or `1 - (largestHole / totalFree)` when free > 0), and Allocation Success Rate (%).
+- **Algorithm Comparison**: Compare all 4 allocation strategies on the identical workload.
+- Random Workload Generator & Preset Scenarios (including External Fragmentation & Compaction demo).
+- Export: CSV (allocation trace & metrics) and PNG (SVG Memory Map).
+
+### Acceptance Criteria
+
+- All 4 strategies allocate into the exact deterministic hole per their policy.
+- Adjacent free holes coalesce immediately on free; Compaction eliminates external fragmentation without losing allocated blocks.
+- Memory address invariants hold at every step (no overlapping blocks, sum of block sizes equals Total Memory Size).
+
+---
+
+## FR-18: Deadlock — Banker's Algorithm (Avoidance)
+
+### Requirements
+
+- Configurable number of **Processes** (`1..8`) and **Resource Types** (`1..5`).
+- Editable **Allocation Matrix**, **Max Matrix**, and **Available Vector** (or Total Resources vector with auto-derived Available).
+- Automatically computed **Need Matrix** (`Need[i][j] = Max[i][j] - Allocation[i][j]`), with inline validation rejecting negative `Need` or negative `Available`.
+- **Step-by-Step Safety Algorithm**:
+  - Tracks `Work` vector, `Finish[]` boolean flags, candidate process evaluated, element-wise `Need[i] <= Work` check, and incremental **Safe Sequence**.
+  - Clearly identifies **Safe State** (with valid Safe Sequence) or **Unsafe State** (with remaining unfinished processes and why they cannot proceed).
+  - Full `Play / Pause / Next / Previous / Reset` navigation.
+- **Resource Request Simulator**:
+  - User selects a process `P_i` and enters a `Request` vector.
+  - Step-by-step validation: (1) `Request <= Need[i]` (else error: exceeded max claim), (2) `Request <= Available` (else must wait), (3) Tentative allocation (`Available -= Request`, `Allocation[i] += Request`, `Need[i] -= Request`) + Safety Check.
+  - Displays final outcome: **Granted** (with option to commit state) or **Denied & Rolled Back** (unsafe state).
+- Random Valid State Generator & Preset Scenarios (Classic Silberschatz Safe State, Unsafe State, Granted Request, Denied Unsafe Request).
+- Export: CSV (matrices, Work/Finish trace, Safe Sequence).
+
+### Acceptance Criteria
+
+- Safety Algorithm and Resource Request Algorithm strictly follow Dijkstra's Banker's Algorithm specification.
+- Invalid matrices (`Allocation > Max` or negative values) are prevented from executing.
+- Step-by-step navigation accurately restores `Work`, `Finish`, and `Safe Sequence` at every step.
+
+---
+
+## FR-19: Deadlock — Resource Allocation Graph (RAG) & Deadlock Detection
+
+### Requirements
+
+- Interactive **SVG Resource Allocation Graph**:
+  - **Process Nodes** (circles) and **Resource Nodes** (rectangles with visible instance dots representing `totalInstances`).
+  - Directed edges: **Request Edge** (`P -> R`) and **Assignment Edge** (`R -> P`, bounded by resource instance count).
+  - Interactive controls to add/remove processes, add/remove resources (with configurable instance count `1..5`), and add/remove Request or Assignment edges.
+- **Deadlock Detection Engine**:
+  - Automatically determines whether all resources are single-instance (uses **Wait-For / Cycle Detection**) or multi-instance (uses **Matrix-Based Multi-Instance Deadlock Detection Algorithm**).
+  - Highlights detected **Cycles** and **Deadlocked Processes** directly on the SVG graph and provides a step-by-step reduction/detection trace.
+  - Explicitly distinguishes **Cycle without Deadlock** (e.g., multi-instance resource where another process holds an instance and can finish to break the cycle) from **True Deadlock**.
+- Preset Scenarios: Simple Circular Wait (Single-Instance Deadlock), Multi-Instance Safe Cycle (No Deadlock), Multi-Instance True Deadlock.
+- Export: PNG (RAG SVG diagram) and CSV (detection matrices & deadlocked process list).
+
+### Acceptance Criteria
+
+- Single-instance cycle accurately flags deadlock; multi-instance cycle without deadlock is accurately classified as **No Deadlock** with a clear explanation.
+- Assignment edges cannot exceed a resource's total instance count.
+
+---
+
+## FR-20: Deadlock — Four Coffman Conditions (Prevention Explorer)
+
+### Requirements
+
+- Interactive educational lab covering the four necessary conditions for deadlock:
+  1. **Mutual Exclusion**
+  2. **Hold and Wait**
+  3. **No Preemption**
+  4. **Circular Wait**
+- Demonstrates a concrete interactive deadlock scenario (e.g., 2–3 processes acquiring shared locks/resources) where all 4 conditions initially hold and cause deadlock.
+- Users can toggle **prevention strategies** that break each individual condition (e.g., All-or-Nothing Atomic Acquisition for Hold & Wait, Resource Preemption/Rollback for No Preemption, Strict Resource Ordering `R1 < R2 < R3` for Circular Wait, Spooling/Sharable Read-Only mode for Mutual Exclusion) and step through the resulting deadlock-free execution.
+- Displays practical OS trade-offs (throughput, starvation risk, feasibility) for breaking each condition.
+
+### Acceptance Criteria
+
+- Toggling any prevention rule updates the deterministic simulation trace to show how deadlock is prevented.
+- Clear explanation links each toggle to the specific Coffman condition broken and its real-world OS trade-off.
+
+---
+
+## FR-21: Process Synchronization — Dual Execution Engine
+
+### Requirements
+
+- Pure, deterministic concurrency simulation engine independent of React and timers.
+- Models threads/processes executing discrete **atomic instructions** (e.g., `LOAD`, `ADD`, `STORE`, `WAIT(sem)`, `SIGNAL(sem)`, `LOCK(mutex)`, `UNLOCK(mutex)`, `ENTER_CS`, `EXIT_CS`, `PRODUCE`, `CONSUME`, `READ`, `WRITE`, `PICK_FORK`, `PUT_FORK`).
+- Tracks per-thread Program Counter (`pc`), thread state (`Ready`, `Running`, `Blocked`, `Completed`), local registers, shared variables, Semaphore values & FIFO wait queues, Mutex owner & wait queue, and violation/anomaly flags (**Race Condition / Lost Update**, **Mutual Exclusion Violation**, **Deadlock**, **Starvation Warning**).
+- Supports **two seamless execution modes** over the same reversible history stack:
+  1. **Deterministic Auto/Step Playback:** Executes a deterministic schedule (Round-Robin or curated educational interleaving designed to demonstrate a race condition, deadlock, or starvation) with `Play`, `Pause`, `Next Step`, `Previous Step`, `Reset`, and `Speed`.
+  2. **Manual Thread Interleaving ("Be the OS Scheduler"):** At any point, the user can click **"Step [Thread]"** on any `Ready` thread to execute its next atomic instruction, pushing the new state onto the history stack so `Previous Step` and `Reset` always work cleanly.
+
+### Acceptance Criteria
+
+- Every step is 100% deterministic and reversible via `Previous Step`.
+- Blocked threads cannot be stepped until unblocked by a `SIGNAL` / `UNLOCK` operation.
+- Deadlock (all incomplete threads blocked simultaneously) and Race Condition (lost update or concurrent critical section entry) are automatically detected and surfaced in the UI.
+
+---
+
+## FR-22: Process Synchronization — Four Classic Problems
+
+### Supported Problems (4)
+
+1. **Critical Section & Race Condition (Unsynchronized vs. Mutex):**
+   - Two or more threads incrementing a shared `counter` via `LOAD reg, counter` → `ADD reg, 1` → `STORE counter, reg`.
+   - Toggle **Mutex Protection** OFF (demonstrates interleaved Lost Update where expected `counter = 2` ends up `1`) vs ON (guarantees mutual exclusion and exact final value).
+2. **Producer-Consumer (Bounded Buffer):**
+   - Configurable buffer capacity (`2..6`), number of Producers and Consumers.
+   - Visual **SVG Circular Buffer** displaying slot occupancy, `in` / `out` pointers, and item IDs.
+   - Live display of `mutex`, `empty`, and `full` semaphores with their counter values and FIFO Blocked Queues.
+3. **Readers-Writers:**
+   - Configurable Readers and Writers, active `readCount`, `mutex`, and `rwMutex`.
+   - Policy toggle: **Readers-Preference** (demonstrates **Writer Starvation** when continuous readers arrive) vs **Fair (Turnstile / FIFO Queue)** preventing starvation.
+4. **Dining Philosophers:**
+   - Configurable `N` philosophers (`3..6`) rendered on an interactive **SVG Circular Table** showing each philosopher's state (`Thinking`, `Hungry`, `Eating`, `Blocked`) and each fork's owner.
+   - Strategy toggle: **Naive** (all pick left fork then right fork → triggers classic circular **Deadlock**) vs **Asymmetric (Resource Hierarchy)** vs **Arbitrator (Waiter Semaphore `N-1`)** (both deadlock-free).
+
+### Export & Educational Support
+
+- Event Trace **CSV Export** (step, time, thread, instruction, shared state, semaphore states, anomalies).
+- Visual Diagram **PNG Export** (Circular Buffer / Dining Philosophers SVG).
+- Curated Preset Scenarios and Reference documentation for all 4 problems.
+
+### Acceptance Criteria
+
+- All 4 problems work in both Deterministic Playback and Manual Thread Interleaving modes.
+- Naive Dining Philosophers reliably reproduces deadlock; Asymmetric and Arbitrator strategies prevent it.
+- Unsynchronized Critical Section reliably reproduces Lost Update; Mutex prevents it.
+- Readers-Preference can demonstrate Writer Starvation; Fair policy prevents it.
 
 ---
 
 # 10. Out of Scope
 
-The following features are explicitly deferred.
+The following features are explicitly deferred beyond V2.
 
-## Future Operating Systems Modules
+## Future Operating Systems Modules (V3+)
 
-- Memory Management.
-- Paging and Segmentation.
-- Page Replacement Algorithms.
-- Process Synchronization.
-- Mutex and Semaphore.
-- Producer-Consumer.
-- Readers-Writers.
-- Deadlock Detection.
-- Banker's Algorithm.
-- Disk Scheduling.
-- Virtual Memory.
+- Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK).
+- Virtual Memory Paging & TLB Bit-Level Address Translation.
+- File Systems & Inode Allocation.
+- Priority Scheduling & MLFQ additions to CPU Scheduling.
 
 ## Future Platform Features
 
-- User Accounts.
-- Authentication.
-- Backend Services.
-- Persistent Cloud Storage.
-- User Profiles.
-- Learning Progress Tracking.
-- Instructor Dashboard.
-- Classroom Management.
+- User Accounts & Authentication.
+- Backend Services & Persistent Cloud Storage.
+- User Profiles, Learning Progress Tracking, & Leaderboards.
+- Instructor Dashboard & Classroom Management.
 - Multiplayer Collaboration.
-- Leaderboards.
 
 ## Future Intelligent Features
 
-- AI Tutor.
-- AI-generated exercises.
+- AI Tutor & AI-generated exercises.
 - Natural-language simulation explanations.
 - Automated answer evaluation.
 
-These features must not be implemented as part of V1 without explicit approval.
+These features must not be implemented as part of V2 without explicit approval.
 
 ---
 
@@ -1004,6 +1199,13 @@ All previously unresolved decisions have been approved and finalized:
 | D-07 | Throughput measurement interval | APPROVED | Total simulation span [0, max(CT)] from time 0 to the final process completion. |
 | D-08 | Export formats and contents | APPROVED | CSV (process inputs, per-process metrics, system metrics summary) and PNG (complete Gantt Chart image). |
 | D-09 | Time unit presentation and display precision | APPROVED | Integer time units; average metrics formatted to 2 decimal places; percentages formatted to 1–2 decimal places. |
+| D-10 | Page Replacement tie-breaking (OPT & LFU) | APPROVED | OPT: if multiple resident pages are never used again, evict the oldest loaded page (FIFO tie-breaker). LFU: if multiple resident pages share the minimum frequency, evict the least recently used (LRU tie-breaker). |
+| D-11 | Clock (Second Chance) pointer movement | APPROVED | On a page hit, set `R = 1` without moving the clock hand. On a fault, scan from the hand: if `R = 1` set `R = 0` and advance; if `R = 0` evict, load new page with `R = 1`, and advance hand to the next frame. |
+| D-12 | Contiguous Allocation Coalescing & Next Fit | APPROVED | Adjacent free holes coalesce immediately on `Deallocate`. Next Fit resumes search from the end address of the most recent allocation and wraps to address 0. Compaction places all allocated blocks contiguously starting at address 0 in existing address order and merges all free space at the top. |
+| D-13 | External Fragmentation metric formula | APPROVED | `External Fragmentation (%) = totalFree === 0 ? 0 : ((totalFree - largestFreeHole) / totalFree) * 100`, reported alongside `Largest Free Hole` and `Failed Allocations` count. |
+| D-14 | Banker's Algorithm deterministic ordering | APPROVED | Safety Algorithm scans unfinished processes in ascending PID order (`P0, P1, ...`) and selects the first process with `Need[i] <= Work`. |
+| D-15 | RAG Deadlock Detection policy | APPROVED | When all resources have `totalInstances === 1`, run Wait-For Cycle Detection; when any resource has `totalInstances > 1`, run the standard Matrix-Based Multi-Instance Detection Algorithm (`Work = Available`, mark processes with `Request[i] <= Work` as finishable) so safe cycles are never falsely flagged as deadlocks. |
+| D-16 | Synchronization Semaphore Queue ordering | APPROVED | Semaphores and Mutexes maintain strict FIFO wait queues so unblocking (`SIGNAL` / `UNLOCK`) is 100% deterministic. |
 
 These decisions must be reflected in implementation tests.
 
@@ -1011,10 +1213,6 @@ These decisions must be reflected in implementation tests.
 
 # 14. Final Product Definition
 
-OS Lab V1 is a client-side educational CPU Scheduling Simulator that allows computer science students to create process datasets, experiment with five scheduling algorithms, inspect their execution step by step, visualize scheduling behavior, calculate performance metrics, and compare algorithm performance.
+OS Lab V2 is a client-side educational Operating Systems Laboratory covering four core OS domains — **CPU Scheduling**, **Memory Management**, **Deadlock**, and **Process Synchronization** — with deterministic step-by-step simulation engines, interactive SVG visualizations, algorithm comparisons, curated scenarios, reference guides, and CSV/PNG exports.
 
-The product prioritizes correctness, educational clarity, and extensibility.
-
-The initial release must remain focused on CPU Scheduling.
-
-Future Operating Systems modules will build on the architectural foundation established by this release.
+The product prioritizes algorithmic correctness, deterministic simulation behavior, educational clarity, and modular extensibility.

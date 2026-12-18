@@ -1,8 +1,8 @@
 # OS Lab — Development Roadmap
 
-**Version:** 1.0  
-**Status:** MVP Complete  
-**All Tasks:** 33 / 33 Completed (100%)
+**Version:** 2.0  
+**Status:** V1 Complete (33 / 33) · V2 Complete (16 / 16)  
+**All Tasks:** 49 / 49 Completed (V1: 100%, V2: 100%)
 
 ---
 
@@ -1605,4 +1605,490 @@ Do not build the entire application in one step.
 
 Complete each task independently, verify its behavior, and then move to dependent tasks.
 
-The quality of the scheduling engine, correctness of metrics, and clarity of visualizations are the defining characteristics of this project.
+The quality of the simulation engines, correctness of metrics, and clarity of visualizations are the defining characteristics of this project.
+
+---
+
+# 20. Version 2.0 Roadmap — Multi-Module Platform, Memory Management, Deadlock & Process Synchronization
+
+All V1 tasks (`T-01`–`T-33`) are complete and preserved. V2 continues sequentially from `T-34` through `T-49`, following the exact same pure-core-first, one-task-at-a-time workflow.
+
+---
+
+## Phase V2-1 — Multi-Module Platform Shell & Navigation
+
+### T-34: Upgrade Application Shell, Multi-Module Routing, Context-Aware Header & Unified Dashboard
+
+**Related PRD:** FR-15
+
+**Dependencies:** T-33 (V1 Complete)
+
+**Description:**
+
+Upgrade the application shell and routing to support all four OS Lab modules without breaking any V1 routes:
+
+- Update Sidebar into three groups: Overview (`Dashboard`), OS Labs (`CPU Scheduling`, `Memory Management`, `Deadlock`, `Synchronization`), and Explore & Learn (`Scheduling Comparison`, `Learning Scenarios`, `Reference`).
+- Add routes `/memory`, `/deadlock`, and `/synchronization` with clean placeholder lab shells ready for subsequent phases.
+- Make the top header context-aware so status badges reflect the active module (keeping Light/Dark theme toggle intact).
+- Upgrade `DashboardPage` into a unified 4-module OS Lab Hub with launch cards for CPU Scheduling, Memory Management, Deadlock, and Process Synchronization.
+
+**Acceptance Criteria:**
+
+- [x] All V1 routes (`/`, `/scheduling`, `/comparison`, `/scenarios`, `/reference`) work with zero regressions.
+- [x] New routes (`/memory`, `/deadlock`, `/synchronization`) resolve cleanly.
+- [x] Sidebar navigation works on desktop and mobile drawer.
+- [x] Header status badges dynamically adapt to the active route/module.
+- [x] Dashboard displays all four OS Lab module cards with direct launch actions.
+
+**Testing Requirements:**
+
+- Component/route tests verifying navigation to all 8 routes and V1 backward compatibility.
+- Run existing V1 unit/integration tests to verify zero regressions.
+
+---
+
+## Phase V2-2 — Memory Management Module
+
+### T-35: Define Memory Management Domain Types, Validation & Random Generators
+
+**Related PRD:** FR-16, FR-17
+
+**Dependencies:** T-34
+
+**Description:**
+
+Define pure TypeScript domain contracts in `src/core/memory/types/` for Page Replacement and Contiguous Memory Allocation:
+
+- Page Replacement inputs, step snapshots (frames, hit/fault, evicted page, clock hand & reference bits, LFU counts, explanation), metrics, comparison, and Belady sweep results.
+- Contiguous Allocation inputs (`totalMemory`, `Allocate`/`Deallocate`/`Compact` operations), memory block/hole segments, step snapshots, metrics (`External Fragmentation`, utilization, largest hole, failed allocations), and comparison results.
+- Pure input validators and seeded deterministic random generators (reference string generator with optional locality bias; valid allocate/free workload generator).
+
+**Acceptance Criteria:**
+
+- [x] Domain types have zero React/DOM/Zustand dependencies.
+- [x] Validators reject invalid frame counts (`< 1` or `> 10`), negative page numbers, empty reference strings, invalid memory sizes, or invalid allocation requests.
+- [x] Random generators produce valid, deterministic outputs when given a seed.
+
+**Testing Requirements:**
+
+- Unit tests for all validators and deterministic seeded random generators.
+
+---
+
+### T-36: Implement Page Replacement Core Engine (FIFO, OPT, LRU, Clock, LFU & Belady's Sweep)
+
+**Related PRD:** FR-16, D-10, D-11
+
+**Dependencies:** T-35
+
+**Description:**
+
+Implement pure, independently testable Page Replacement algorithms in `src/core/memory/pageReplacement/`:
+
+- `fifo.ts`, `optimal.ts`, `lru.ts`, `clock.ts`, `lfu.ts`.
+- Unified comparison runner executing all 5 algorithms on identical inputs.
+- Belady's Anomaly sweep runner evaluating Page Faults across frame counts `1..maxFrames` for FIFO, LRU, and OPT, flagging any frame increase where FIFO faults strictly increase.
+- Every step includes a clear educational explanation of the hit or eviction decision.
+
+**Acceptance Criteria:**
+
+- [x] All 5 algorithms produce mathematically exact, deterministic step histories and metrics.
+- [x] OPT and LFU tie-breaking follow `D-10`; Clock pointer & R-bit behavior follows `D-11`.
+- [x] Classic Belady's Anomaly sequence (`1,2,3,4,1,2,5,1,2,3,4,5`) yields 9 faults at 3 frames and 10 faults at 4 frames in FIFO and is flagged by the Belady sweep.
+- [x] Input datasets are never mutated.
+
+**Testing Requirements:**
+
+- Unit tests for each of the 5 algorithms (standard cases, all-hits, all-faults, tie-breaking, Clock second-chance wrap-around, LFU tie-breaking, Belady's Anomaly).
+
+---
+
+### T-37: Implement Contiguous Memory Allocation Core Engine (First, Best, Worst, Next Fit, Coalescing & Compaction)
+
+**Related PRD:** FR-17, D-12, D-13
+
+**Dependencies:** T-35
+
+**Description:**
+
+Implement pure Contiguous Memory Allocation algorithms in `src/core/memory/allocation/`:
+
+- `firstFit.ts`, `bestFit.ts`, `worstFit.ts`, `nextFit.ts`.
+- Immediate adjacent hole coalescing on `Deallocate` (`D-12`).
+- Explicit `Compact` operation moving all allocated blocks contiguously to address `0` and merging all free holes at the top (`D-12`).
+- Metrics calculation including `External Fragmentation` (`D-13`), Memory Utilization, Largest Free Hole, and Allocation Success Rate.
+- Unified 4-algorithm comparison runner.
+
+**Acceptance Criteria:**
+
+- [x] All 4 strategies select the exact deterministic hole per policy (including Next Fit wrap-around).
+- [x] Memory invariants hold at every step (no overlaps, sum of sizes equals `totalMemory`).
+- [x] Coalescing merges left, right, and both-side adjacent holes immediately on free.
+- [x] Compaction preserves all allocated blocks and reduces free holes to at most 1.
+- [x] Failed allocations are recorded clearly without corrupting memory state.
+
+**Testing Requirements:**
+
+- Unit tests for all 4 strategies, coalescing edge cases, compaction, failed allocation due to external fragmentation, and multi-algorithm comparison.
+
+---
+
+### T-38: Build Memory Management Store, Page Replacement UI, Frame Table Grid & Belady's Anomaly Explorer
+
+**Related PRD:** FR-16
+
+**Dependencies:** T-36
+
+**Description:**
+
+Create `memoryStore` (Zustand) and build the Memory Management Lab page (`/memory`) with the **Page Replacement** workspace:
+
+- Reference string editor, frame count selector, algorithm selector (FIFO, OPT, LRU, Clock, LFU), and Random Generator controls.
+- Step-by-step playback controls (`Play`, `Pause`, `Next`, `Previous`, `Reset`, `Speed`).
+- Interactive scrollable **Frame Table Grid** showing Hit/Fault badges, evicted page, Clock hand & R-bit pills, and LFU frequency badges.
+- Decision explanation panel, metrics summary cards, 5-algorithm comparison table/bar chart, and **Belady's Anomaly Explorer** Recharts line chart.
+
+**Acceptance Criteria:**
+
+- [x] Users can run full and step-by-step Page Replacement simulations with exact backward/forward restoration.
+- [x] Clock R-bits/hand and LFU frequencies are clearly visible when those algorithms are active.
+- [x] Comparison and Belady's Anomaly chart accurately reflect core engine outputs.
+
+**Testing Requirements:**
+
+- Component & integration tests for Page Replacement controls, step navigation, Clock/LFU displays, and Belady's Anomaly chart.
+
+---
+
+### T-39: Build Contiguous Allocation UI, Interactive SVG Memory Map, Comparison & Memory Exports (CSV/PNG)
+
+**Related PRD:** FR-17
+
+**Dependencies:** T-37, T-38
+
+**Description:**
+
+Complete the Memory Management Lab (`/memory`) by implementing the **Contiguous Allocation** tab and Memory CSV/PNG exports:
+
+- Total memory configuration, interactive operation list editor (`Allocate`, `Deallocate`, `Compact`), algorithm selector (`First Fit`, `Best Fit`, `Worst Fit`, `Next Fit`), and Random Workload Generator.
+- Proportional **SVG Memory Map** with address ruler, color-coded allocated blocks, hatched free holes, hover tooltips, and failed allocation alerts.
+- Step-by-step playback, decision explanation, External Fragmentation metrics cards, and 4-algorithm comparison view.
+- CSV & PNG export utilities in `src/core/export/` for both Page Replacement and Contiguous Allocation.
+
+**Acceptance Criteria:**
+
+- [x] SVG Memory Map accurately renders block proportions, addresses, coalesced holes, and compaction states.
+- [x] Users can trigger Compaction and compare all 4 allocation strategies on identical workloads.
+- [x] CSV and PNG exports work for both Memory sub-labs without mutating simulation state.
+
+**Testing Requirements:**
+
+- Component tests for Contiguous Allocation UI, SVG Memory Map rendering, and export utilities.
+
+---
+
+## Phase V2-3 — Deadlock Module
+
+### T-40: Define Deadlock Domain Types, Validation & Banker's Algorithm Core Engine
+
+**Related PRD:** FR-18, D-14
+
+**Dependencies:** T-34
+
+**Description:**
+
+Define pure TypeScript domain types in `src/core/deadlock/types/` and implement Banker's Algorithm in `src/core/deadlock/bankers/`:
+
+- Matrix validation (`Allocation <= Max`, non-negative entries, consistent dimensions).
+- Auto-computation of `Need = Max - Allocation`.
+- Step-by-step **Safety Algorithm** (`D-14` ascending PID scan) recording `Work`, `Finish[]`, candidate checks (`Need[i] <= Work`), explanation, and final Safe Sequence or Unsafe verdict.
+- Step-by-step **Resource Request Simulator** (`Request <= Need`, `Request <= Available`, tentative allocation + Safety check → Grant or Deny/Rollback).
+- Seeded deterministic Random Valid Banker's State Generator.
+
+**Acceptance Criteria:**
+
+- [x] Classic Silberschatz safe and unsafe states produce exact textbook results.
+- [x] Resource Request correctly distinguishes Exceeded-Need errors, Must-Wait (Insufficient Available), Granted (Safe), and Denied/Rolled-Back (Unsafe).
+- [x] Invalid matrix states are rejected before execution.
+
+**Testing Requirements:**
+
+- Comprehensive unit tests for Safety Algorithm, Resource Request (all 4 outcome branches), validation, and seeded generator.
+
+---
+
+### T-41: Implement RAG Deadlock Detection Engine & Four Coffman Conditions Core Engine
+
+**Related PRD:** FR-19, FR-20, D-15
+
+**Dependencies:** T-40
+
+**Description:**
+
+Implement pure Deadlock Detection and Prevention engines in `src/core/deadlock/rag/` and `src/core/deadlock/coffman/`:
+
+- **RAG Engine:** Process/Resource graph model (1–5 instances per resource, Request & Assignment edges with instance-cap validation), Single-Instance Wait-For Cycle Detection, and Multi-Instance Matrix-Based Detection (`D-15`) returning step-by-step reduction history, detected cycles, deadlocked PIDs, and explicit `CycleWithoutDeadlock` classification when applicable.
+- **Coffman Prevention Engine:** Deterministic trace generator for a classic multi-process resource acquisition scenario that deadlocks when all 4 conditions hold, and produces deadlock-free traces with explanations and OS trade-offs when any of the 4 prevention toggles (`Mutual Exclusion`, `Hold and Wait`, `No Preemption`, `Circular Wait`) is enabled.
+
+**Acceptance Criteria:**
+
+- [x] Single-instance cycle is detected as Deadlock with exact cycle edges/nodes.
+- [x] Multi-instance cycle where another process can release an instance is accurately classified as **No Deadlock (Safe Cycle)**.
+- [x] Multi-instance true deadlock accurately identifies the exact subset of deadlocked processes.
+- [x] Breaking any single Coffman condition produces a valid deadlock-free execution trace.
+
+**Testing Requirements:**
+
+- Unit tests for single-instance cycle, multi-instance safe cycle, multi-instance true deadlock, edge validation, and all 4 Coffman prevention modes.
+
+---
+
+### T-42: Build Deadlock Store & Banker's Algorithm Lab UI
+
+**Related PRD:** FR-18
+
+**Dependencies:** T-40
+
+**Description:**
+
+Create `deadlockStore` (Zustand) and build the Deadlock Lab page (`/deadlock`) with the **Banker's Algorithm** tab:
+
+- Process/resource count controls, editable `Allocation`, `Max`, and `Available` matrices with live read-only `Need` matrix and inline validation.
+- Step-by-step Safety Algorithm playback (`Play`, `Pause`, `Next`, `Previous`, `Reset`, `Speed`) highlighting active row, `Work` vector updates, `Need <= Work` comparisons, and Safe Sequence strip.
+- Interactive **Resource Request Simulator** panel with 3-step verification checklist and optional "Apply Granted Request" action.
+- Random valid state generator and Banker's CSV export.
+
+**Acceptance Criteria:**
+
+- [x] Users can edit matrices, step through Safety Algorithm, and test hypothetical Resource Requests.
+- [x] Header context badge reflects Safe / Unsafe state cleanly.
+- [x] CSV export accurately captures matrices, trace, and Safe Sequence.
+
+**Testing Requirements:**
+
+- Component & integration tests for Banker's matrix editing, validation, Safety stepping, and Resource Request Grant/Deny flows.
+
+---
+
+### T-43: Build Interactive RAG SVG Builder/Detector UI & Four Coffman Conditions Explorer UI
+
+**Related PRD:** FR-19, FR-20
+
+**Dependencies:** T-41, T-42
+
+**Description:**
+
+Complete the Deadlock Lab (`/deadlock`) with the **RAG & Detection** and **4 Coffman Conditions** tabs:
+
+- Interactive **SVG Resource Allocation Graph** (Process circles, Resource squares with instance dots, solid Assignment edges, dashed Request edges).
+- Controls to add/remove processes, resources (with instance count), and Request/Assignment edges, plus step-by-step Detection trace with visual `Danger` (Deadlock) vs `Warning` (Safe Cycle) highlighting.
+- RAG PNG diagram export & detection CSV export.
+- **4 Coffman Conditions Explorer** UI with 4 interactive prevention cards, OS trade-off notes, and synchronized step-by-step deadlock vs deadlock-free trace.
+
+**Acceptance Criteria:**
+
+- [x] Users can interactively build/edit a RAG and immediately run single- or multi-instance deadlock detection.
+- [x] Safe multi-instance cycles are visually distinguished from true deadlocks with clear educational explanations.
+- [x] Toggling any Coffman condition updates the trace from Deadlock to Deadlock-Free.
+- [x] PNG and CSV exports succeed cleanly.
+
+**Testing Requirements:**
+
+- Component tests for RAG interactive controls, detection banner states, and Coffman prevention toggles.
+
+---
+
+## Phase V2-4 — Process Synchronization Module
+
+### T-44: Define Synchronization Domain Types & Dual-Mode Deterministic Execution Engine
+
+**Related PRD:** FR-21, D-16
+
+**Dependencies:** T-34
+
+**Description:**
+
+Define pure TypeScript domain contracts in `src/core/synchronization/types/` and implement the core state-transition engine in `src/core/synchronization/engine/`:
+
+- Thread model (`id`, `role`, `pc`, `state`, `registers`, `instructions`), Semaphore/Mutex model with strict FIFO wait queues (`D-16`), shared memory model, and anomaly detector (**Race Condition / Lost Update**, **Mutual Exclusion Violation**, **Deadlock**, **Starvation Warning**).
+- Pure transition functions: `stepThread(state, threadId)` (manual interleaving) and `stepNextDeterministic(state, policy)` (auto/scripted playback), plus immutable history stack helpers supporting `Previous Step` and `Reset` across mixed auto/manual steps.
+
+**Acceptance Criteria:**
+
+- [x] Engine is 100% pure, deterministic, and independent of React/timers.
+- [x] FIFO wait queue semantics (`D-16`) are strictly enforced on `WAIT`/`SIGNAL` and `LOCK`/`UNLOCK`.
+- [x] Manual stepping and automatic playback share the same reversible history model.
+- [x] Deadlock and Race Condition anomalies are detected automatically by the engine.
+
+**Testing Requirements:**
+
+- Unit tests for atomic instruction execution, semaphore/mutex blocking & FIFO unblocking, manual vs auto stepping, undo/history restoration, and deadlock/race detection.
+
+---
+
+### T-45: Implement Four Classic Synchronization Problems Core Logic
+
+**Related PRD:** FR-22
+
+**Dependencies:** T-44
+
+**Description:**
+
+Implement the four classic concurrency problems in `src/core/synchronization/problems/` built on top of the shared engine:
+
+1. `raceCondition.ts` — Shared counter `LOAD -> ADD -> STORE` with Mutex toggle (OFF reproduces Lost Update; ON preserves Mutual Exclusion).
+2. `producerConsumer.ts` — Bounded circular buffer (`capacity 2..6`), `mutex`, `empty`, `full` semaphores, `in`/`out` pointers.
+3. `readersWriters.ts` — Shared resource with `readCount`, `mutex`, `rwMutex`, supporting **Readers-Preference** (demonstrating Writer Starvation) vs **Fair (Turnstile)** policy.
+4. `diningPhilosophers.ts` — `N` philosophers (`3..6`) & `N` forks supporting **Naive** (reproduces circular Deadlock), **Asymmetric (Resource Hierarchy)**, and **Arbitrator (Waiter)** strategies.
+
+Each problem includes curated deterministic schedules that reliably demonstrate the target concurrency phenomenon.
+
+**Acceptance Criteria:**
+
+- [x] Unsynchronized Race Condition schedule reliably produces Lost Update (`counter = 1` instead of `2`); Mutex ON produces `2`.
+- [x] Producer-Consumer respects buffer bounds and never overflows or underflows.
+- [x] Readers-Writers demonstrates Writer Starvation in Readers-Preference mode and prevents it in Fair mode.
+- [x] Dining Philosophers Naive schedule reliably reaches Deadlock; Asymmetric and Arbitrator complete deadlock-free.
+
+**Testing Requirements:**
+
+- Independent unit tests for all 4 problems covering both broken/naive and synchronized/safe configurations.
+
+---
+
+### T-46: Build Synchronization Store, Dual Control Bar, Thread Code View & Semaphore/Mutex Panels
+
+**Related PRD:** FR-21, FR-22
+
+**Dependencies:** T-45
+
+**Description:**
+
+Create `synchronizationStore` (Zustand) and build the Process Synchronization Lab shell (`/synchronization`) with shared interactive controls:
+
+- Problem tabs (`Race Condition`, `Producer-Consumer`, `Readers-Writers`, `Dining Philosophers`) and problem-specific configuration toggles (Mutex ON/OFF, Buffer Size, RW Policy, Philosopher Strategy & count).
+- **Dual Control Bar**: Playback controls (`Play`, `Pause`, `Next`, `Previous`, `Reset`, `Speed`) + **Manual Thread Stepper** ("Be the OS Scheduler") buttons for each thread with clear disabled/blocked states.
+- **Thread Instruction Cards** highlighting each thread's live Program Counter (`PC`), state badge, and local registers.
+- **Semaphore / Mutex Panel** displaying values/owners and ordered FIFO Blocked Queues, plus **Anomaly Callout Banners** (Race Condition / Deadlock / Starvation) and chronological Event Trace.
+
+**Acceptance Criteria:**
+
+- [x] Users can seamlessly mix automatic playback and manual per-thread stepping, and step backward with `Previous Step`.
+- [x] Blocked threads clearly show which semaphore/mutex they are waiting on and cannot be stepped.
+- [x] Anomaly banners surface immediately when Lost Update, Deadlock, or Starvation occurs.
+
+**Testing Requirements:**
+
+- Component & integration tests for dual playback/manual stepping, undo restoration, and blocked thread UI states.
+
+---
+
+### T-47: Build Synchronization Problem Visualizations (Circular Buffer SVG, Dining Philosophers Table SVG) & Exports
+
+**Related PRD:** FR-22
+
+**Dependencies:** T-46
+
+**Description:**
+
+Implement the dedicated visual diagrams and export utilities for the Synchronization Lab:
+
+- **Race Condition Visual View:** Shared `counter` register box, per-thread local register boxes, and side-by-side expected vs actual value diff highlighting Lost Update.
+- **Producer-Consumer Circular Buffer SVG:** Indexed circular slots, occupied item chips, animated `in` / `out` pointers.
+- **Readers-Writers Visual Resource View:** Shared document box showing concurrent active readers vs exclusive writer lock and waiting writers queue.
+- **Dining Philosophers Circular Table SVG:** `N` philosopher nodes with state colors/badges (`Thinking`, `Hungry`, `Eating`, `Blocked`) and `N` forks showing ownership and circular wait highlight on deadlock.
+- Event Trace **CSV Export** and SVG diagram **PNG Export**.
+
+**Acceptance Criteria:**
+
+- [x] All 4 problem visualizations accurately mirror live engine state at every step.
+- [x] Visual states never rely on color alone (include explicit text badges/labels).
+- [x] CSV trace and PNG diagram exports succeed cleanly.
+
+**Testing Requirements:**
+
+- Component tests for SVG visualizations and export helpers.
+
+---
+
+## Phase V2-5 — Unified Scenarios, Reference & V2 Release QA
+
+### T-48: Expand Learning Scenarios & Algorithm Reference to All Four Modules
+
+**Related PRD:** FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-22
+
+**Dependencies:** T-39, T-43, T-47
+
+**Description:**
+
+Upgrade `/scenarios` and `/reference` into unified multi-module learning hubs:
+
+- Add module filter tabs (`All`, `CPU Scheduling`, `Memory Management`, `Deadlock`, `Synchronization`).
+- Add curated **Preset Scenarios** for Memory (Belady's Anomaly, Locality of Reference, Clock Second Chance, External Fragmentation & Compaction), Deadlock (Silberschatz Safe State, Unsafe Request Denial, Multi-Instance Safe Cycle, Circular Wait Deadlock, Coffman Prevention), and Synchronization (Lost Update Race, Bounded Buffer Full/Empty, Writer Starvation, Dining Philosophers Deadlock).
+- Clicking "Load Scenario" navigates directly to the target lab and sub-tab with the preset loaded.
+- Add concise, accurate **Reference Guides** (definitions, formulas, complexity/trade-offs, pros/cons) for all V2 algorithms and problems.
+
+**Acceptance Criteria:**
+
+- [x] Filtering by module works cleanly on both `/scenarios` and `/reference`.
+- [x] Every preset scenario validates cleanly and loads into the correct lab/tab.
+- [x] All V2 algorithms, detection methods, Coffman conditions, and synchronization problems have accurate reference entries.
+
+**Testing Requirements:**
+
+- Validation tests for all preset datasets across all 4 modules; component tests for filtering and scenario loading.
+
+---
+
+### T-49: V2 Responsive, Accessibility, Integration & Playwright E2E Verification + Production Build QA
+
+**Related PRD:** All V2 Functional & Non-Functional Requirements
+
+**Dependencies:** T-48
+
+**Description:**
+
+Perform comprehensive final V2 quality assurance across desktop and mobile viewports:
+
+- Verify responsive layouts, keyboard accessibility, ARIA labels, contrast in both Dark and Light themes, and reduced-motion compliance across all 4 modules.
+- Add Playwright E2E tests covering critical V2 user journeys (Memory Page Replacement & Belady's Anomaly, Contiguous Allocation & Compaction, Banker's Safety & Request, RAG Deadlock & Safe Cycle, Coffman Prevention, Synchronization Auto + Manual Thread Stepping, Unified Scenarios/Reference).
+- Run full Vitest suite, TypeScript strict check (`tsc --noEmit`), Playwright E2E suite, and Vite production build.
+
+**Acceptance Criteria:**
+
+- [x] All unit, integration, component, and Playwright E2E tests pass (V1 + V2).
+- [x] TypeScript strict check passes with zero errors.
+- [x] Production build succeeds cleanly.
+- [x] All V2 modules are verified usable on desktop and mobile in both Dark and Light themes.
+
+**Testing Requirements:**
+
+- Full `npm test`, `npx tsc --noEmit`, `npm run build`, and Playwright E2E test execution.
+
+---
+
+# 21. V2 Completion Checklist
+
+## Platform
+- [x] Multi-module sidebar, context-aware header, and unified 4-module Dashboard (`T-34`).
+- [x] Unified Scenarios and Reference pages with module filters (`T-48`).
+
+## Memory Management
+- [x] Page Replacement: FIFO, OPT, LRU, Clock, LFU + Comparison + Belady's Anomaly (`T-35`, `T-36`, `T-38`).
+- [x] Contiguous Allocation: First, Best, Worst, Next Fit + Coalescing, Compaction & SVG Map (`T-37`, `T-39`).
+- [x] Memory CSV & PNG exports (`T-39`).
+
+## Deadlock
+- [x] Banker's Algorithm: Safety & Resource Request (`T-40`, `T-42`).
+- [x] RAG Interactive SVG & Single/Multi-Instance Detection (`T-41`, `T-43`).
+- [x] 4 Coffman Conditions Prevention Explorer (`T-41`, `T-43`).
+- [x] Deadlock CSV & PNG exports (`T-42`, `T-43`).
+
+## Process Synchronization
+- [x] Dual-Mode Deterministic Engine: Playback + Manual Thread Interleaving (`T-44`, `T-46`).
+- [x] Race Condition/Mutex, Producer-Consumer, Readers-Writers, Dining Philosophers (`T-45`, `T-47`).
+- [x] Synchronization CSV Trace & PNG Diagram exports (`T-47`).
+
+## V2 Release Quality
+- [x] All V1 & V2 unit, integration, component, and E2E tests passing (`T-49`).
+- [x] Production build & TypeScript strict check clean (`T-49`).
