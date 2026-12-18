@@ -21,7 +21,7 @@ export function ScenariosPage() {
   return (
     <section aria-labelledby="scenarios-heading" className="space-y-6">
       <div>
-        <h1 id="scenarios-heading" className="text-[26px] font-bold tracking-tight">
+        <h1 id="scenarios-heading" className="text-[28px] font-bold tracking-[-0.025em] text-gradient-hero">
           Learning Scenarios
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)] max-w-2xl">
@@ -35,7 +35,7 @@ export function ScenariosPage() {
           return (
             <Card
               key={scenario.id}
-              className="flex flex-col hover:border-[#364759] transition-colors"
+              className="flex flex-col surface-card-interactive"
             >
               <CardHeader>
                 <div className="flex items-center gap-2.5">

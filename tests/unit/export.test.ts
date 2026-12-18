@@ -41,7 +41,7 @@ describe('Export Modules (T-29, T-30)', () => {
     const { svgString, width, height } = serializeGanttSvg(svg);
     expect(width).toBe(600);
     expect(height).toBe(120);
-    expect(svgString).toContain('fill="#0B0F14"');
+    expect(svgString).toContain('fill="#09090B"');
     expect(svgString).toContain('xmlns="http://www.w3.org/2000/svg"');
     expect(buildExportFilename('SRTF', 'png')).toMatch(/^os-lab-srtf-.*\.png$/);
   });

@@ -106,7 +106,7 @@ export function GanttChart({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[#080C10] p-2.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.45)]">
+      <div className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[#060609] p-3 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]">
         <svg
           ref={svgRef}
           width={svgWidth}
@@ -124,8 +124,8 @@ export function GanttChart({
               patternTransform="rotate(45 0 0)"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="8" height="8" fill="#17202D" />
-              <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" strokeWidth="2.5" />
+              <rect width="8" height="8" fill="#141419" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#27272A" strokeWidth="2.5" />
             </pattern>
             <pattern
               id={`${patternPrefix}-cs`}
@@ -134,8 +134,8 @@ export function GanttChart({
               patternTransform="rotate(-45 0 0)"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="6" height="6" fill="#3B4758" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#64748B" strokeWidth="2" />
+              <rect width="6" height="6" fill="#27272F" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#52525B" strokeWidth="2" />
             </pattern>
             <linearGradient
               id={`${patternPrefix}-gloss`}
@@ -173,9 +173,9 @@ export function GanttChart({
             y={barTop}
             width={trackWidth}
             height={barHeight}
-            rx={7}
-            fill="#0F151E"
-            stroke="#1D2935"
+            rx={8}
+            fill="#0D0D12"
+            stroke="rgba(255,255,255,0.07)"
             strokeWidth={1}
           />
 
@@ -297,24 +297,24 @@ export function GanttChart({
                 y1={barTop - 10}
                 x2={playheadX}
                 y2={axisY + 4}
-                stroke="#60A5FA"
+                stroke="#818CF8"
                 strokeWidth={2}
               />
               <rect
-                x={playheadX - 18}
+                x={playheadX - 20}
                 y={2}
-                width={36}
-                height={16}
-                rx={4}
-                fill="#1E3A5F"
-                stroke="#60A5FA"
+                width={40}
+                height={17}
+                rx={5}
+                fill="#312E81"
+                stroke="#818CF8"
                 strokeWidth={1}
               />
               <text
                 x={playheadX}
-                y={13}
+                y={13.5}
                 textAnchor="middle"
-                fill="#E8EEF5"
+                fill="#FFFFFF"
                 fontSize={10}
                 fontWeight={600}
                 fontFamily="JetBrains Mono, monospace"

@@ -22,7 +22,7 @@ export function serializeGanttSvg(svgElement: SVGSVGElement): {
   bg.setAttribute('y', '0');
   bg.setAttribute('width', String(widthAttr));
   bg.setAttribute('height', String(heightAttr));
-  bg.setAttribute('fill', '#0B0F14');
+  bg.setAttribute('fill', '#09090B');
   clone.insertBefore(bg, clone.firstChild);
 
   const serializer = new XMLSerializer();
@@ -63,7 +63,7 @@ export async function exportGanttChartPng(
     }
 
     ctx.scale(scale, scale);
-    ctx.fillStyle = '#0B0F14';
+    ctx.fillStyle = '#09090B';
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
 

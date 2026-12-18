@@ -13,13 +13,13 @@ export function MetricsPanel({ processMetrics, systemMetrics }: MetricsPanelProp
       label: 'Avg Waiting Time',
       value: systemMetrics.averageWaitingTime.toFixed(2),
       unit: 'time units',
-      accent: '#60A5FA',
+      accent: '#818CF8',
     },
     {
       label: 'Avg Turnaround',
       value: systemMetrics.averageTurnaroundTime.toFixed(2),
       unit: 'time units',
-      accent: '#A78BFA',
+      accent: '#C084FC',
     },
     {
       label: 'Avg Response Time',
@@ -31,14 +31,14 @@ export function MetricsPanel({ processMetrics, systemMetrics }: MetricsPanelProp
       label: 'CPU Utilization',
       value: `${systemMetrics.cpuUtilization.toFixed(1)}%`,
       unit: `${systemMetrics.totalBusyTime}/${systemMetrics.totalDuration}u busy`,
-      accent: '#38BDF8',
+      accent: '#22D3EE',
       progress: Math.min(100, Math.max(0, systemMetrics.cpuUtilization)),
     },
     {
       label: 'Throughput',
       value: systemMetrics.throughput.toFixed(3),
       unit: 'proc / unit',
-      accent: '#22D3EE',
+      accent: '#38BDF8',
     },
     {
       label: 'Context Switches',

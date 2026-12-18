@@ -49,7 +49,7 @@ function NavSection({
 }) {
   return (
     <div className="space-y-1">
-      <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+      <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
         {title}
       </p>
       {items.map((item) => {
@@ -62,10 +62,10 @@ function NavSection({
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                'relative flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] font-medium transition-all duration-120',
+                'relative flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] font-medium transition-all duration-150',
                 isActive
-                  ? 'bg-[var(--accent-soft)]/70 text-[var(--text-primary)] shadow-[inset_0_0_0_1px_rgba(96,165,250,0.28)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]/80 hover:text-[var(--text-primary)]'
+                  ? 'bg-gradient-to-r from-[#6366F1]/20 via-[#6366F1]/10 to-transparent text-white shadow-[inset_0_0_0_1px_rgba(129,140,248,0.28)]'
+                  : 'text-[var(--text-secondary)] hover:bg-white/[0.045] hover:text-white'
               )
             }
           >
@@ -73,14 +73,14 @@ function NavSection({
               <>
                 {isActive && (
                   <span
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r bg-[var(--accent)]"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r bg-gradient-to-b from-[#818CF8] to-[#22D3EE] shadow-[0_0_10px_rgba(129,140,248,0.9)]"
                     aria-hidden="true"
                   />
                 )}
                 <Icon
                   className={cn(
                     'w-4 h-4 shrink-0 transition-colors',
-                    isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                    isActive ? 'text-[#A5B4FC]' : 'text-[var(--text-muted)]'
                   )}
                   aria-hidden="true"
                 />
@@ -109,18 +109,20 @@ export function AppShell() {
   const learnItems = NAV_ITEMS.filter((i) => i.group === 'learn');
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex">
+    <div className="min-h-screen text-[var(--text-primary)] flex">
       {/* Desktop Sidebar */}
       <aside
         aria-label="Primary navigation"
-        className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 border-r border-[var(--border)] bg-[var(--surface)]/95 sticky top-0 h-screen"
+        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-[var(--border)] bg-[#0C0C10]/90 backdrop-blur-xl sticky top-0 h-screen"
       >
-        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[var(--border-subtle)]">
-          <div className="w-8 h-8 rounded-[8px] bg-gradient-to-br from-[var(--accent)]/25 to-[var(--accent-soft)] border border-[var(--accent)]/40 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-            <Terminal className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+        <div className="h-14 px-4 flex items-center gap-3 border-b border-[var(--border-subtle)]">
+          <div className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#6366F1] to-[#22D3EE] p-[1px] shadow-[0_0_18px_-4px_rgba(99,102,241,0.75)]">
+            <div className="w-full h-full rounded-[8px] bg-[#0C0C10] flex items-center justify-center">
+              <Terminal className="w-4 h-4 text-[#A5B4FC]" aria-hidden="true" />
+            </div>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-bold tracking-tight text-[var(--text-primary)] leading-none">
+            <span className="text-sm font-bold tracking-tight text-white leading-none">
               OS Lab
             </span>
             <span className="text-[11px] text-[var(--text-muted)] mt-1 leading-none font-mono-tabular">
@@ -129,20 +131,23 @@ export function AppShell() {
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-5 overflow-y-auto">
+        <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
           <NavSection title="Workspace" items={workspaceItems} />
           <NavSection title="Learn" items={learnItems} />
         </nav>
 
-        <div className="p-3 border-t border-[var(--border-subtle)]">
-          <div className="px-3 py-2.5 rounded-[8px] bg-[var(--bg-primary)]/70 border border-[var(--border-subtle)] space-y-1.5">
+        <div className="p-3.5 border-t border-[var(--border-subtle)]">
+          <div className="px-3.5 py-2.5 rounded-[10px] bg-white/[0.025] border border-[var(--border-subtle)] space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                Engine Status
+                Simulation Core
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tabular text-[var(--success)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
-                Ready
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--success)] opacity-50" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--success)]" />
+                </span>
+                Online
               </span>
             </div>
             <p className="text-[11px] text-[var(--text-muted)] font-mono-tabular">
@@ -161,27 +166,25 @@ export function AppShell() {
           aria-label="Mobile navigation"
         >
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 max-w-[82vw] bg-[var(--surface)] border-r border-[var(--border)] flex flex-col z-10">
+          <aside className="relative w-64 max-w-[82vw] bg-[#0C0C10] border-r border-[var(--border)] flex flex-col z-10">
             <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-                <span className="text-sm font-bold text-[var(--text-primary)]">
-                  OS Lab
-                </span>
+              <div className="flex items-center gap-2.5">
+                <Terminal className="w-4 h-4 text-[#A5B4FC]" aria-hidden="true" />
+                <span className="text-sm font-bold text-white">OS Lab</span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="p-1.5 rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-[6px] text-[var(--text-secondary)] hover:bg-white/[0.06] hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-5 overflow-y-auto">
+            <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
               <NavSection
                 title="Workspace"
                 items={workspaceItems}
@@ -199,21 +202,21 @@ export function AppShell() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 lg:px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/85 backdrop-blur-sm sticky top-0 z-30 flex items-center justify-between gap-4 shrink-0">
+        <header className="h-14 px-4 lg:px-8 border-b border-[var(--border-subtle)] bg-[#09090B]/75 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-1.5 rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="lg:hidden p-1.5 rounded-[6px] text-[var(--text-secondary)] hover:bg-white/[0.06] hover:text-white cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="text-sm font-semibold text-white truncate">
                 {meta.title}
               </span>
-              <span className="hidden sm:inline text-[var(--border)]">/</span>
+              <span className="hidden sm:inline text-white/20">/</span>
               <span className="hidden sm:inline text-xs text-[var(--text-muted)] truncate">
                 {meta.subtitle}
               </span>
@@ -230,7 +233,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1520px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1520px] w-full mx-auto animate-fade-up">
           <Outlet />
         </main>
       </div>

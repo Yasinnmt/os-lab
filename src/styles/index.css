@@ -1,40 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Dark Theme Tokens (DESIGN.md Section 3.1) */
-  --bg-primary: #0B0F14;
-  --surface: #111821;
-  --surface-elevated: #18222E;
-  --surface-hover: #202C39;
-  --border: #263341;
-  --border-subtle: #1D2935;
+  /* Obsidian + Electric Indigo/Cyan Design Tokens */
+  --bg-primary: #09090B;
+  --surface: #111116;
+  --surface-elevated: #181820;
+  --surface-hover: #21212C;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.055);
 
-  --text-primary: #E8EEF5;
-  --text-secondary: #9AA9B8;
-  --text-muted: #718096;
+  --text-primary: #F4F4F6;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
 
-  --accent: #60A5FA;
-  --accent-hover: #3B82F6;
-  --accent-soft: #1E3A5F;
+  --accent: #818CF8;
+  --accent-solid: #6366F1;
+  --accent-hover: #4F46E5;
+  --accent-secondary: #22D3EE;
+  --accent-soft: rgba(99, 102, 241, 0.14);
 
   --success: #34D399;
   --warning: #FBBF24;
-  --danger: #F87171;
-  --info: #38BDF8;
+  --danger: #FB7185;
+  --info: #22D3EE;
 
-  /* Process Palette (DESIGN.md Section 4) */
-  --process-1: #60A5FA;
-  --process-2: #A78BFA;
+  /* Process Spectral Palette */
+  --process-1: #818CF8;
+  --process-2: #22D3EE;
   --process-3: #34D399;
   --process-4: #FBBF24;
   --process-5: #F472B6;
-  --process-6: #22D3EE;
+  --process-6: #C084FC;
   --process-7: #FB923C;
-  --process-8: #818CF8;
+  --process-8: #38BDF8;
 
   /* Special Timeline Segments */
-  --segment-idle: #334155;
-  --segment-context-switch: #64748B;
+  --segment-idle: #27272A;
+  --segment-context-switch: #52525B;
 
   /* Typography */
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -55,11 +58,10 @@
     margin: 0;
     min-height: 100vh;
     background-color: var(--bg-primary);
-    background-image: radial-gradient(
-      ellipse 80% 50% at 50% -20%,
-      rgba(96, 165, 250, 0.06),
-      transparent
-    );
+    background-image:
+      radial-gradient(ellipse 65% 45% at 50% -12%, rgba(99, 102, 241, 0.16), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 85% 5%, rgba(34, 211, 238, 0.08), transparent 65%);
+    background-attachment: fixed;
     color: var(--text-primary);
   }
 
@@ -68,23 +70,23 @@
     outline-offset: 2px;
   }
 
-  /* Refined dark scrollbars */
+  /* Sleek obsidian scrollbars */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
-    background: var(--bg-primary);
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--border);
-    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #364759;
+    background: rgba(129, 140, 248, 0.45);
   }
 }
 
@@ -93,44 +95,103 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle technical dot grid for hero & workspace focal regions */
+/* Subtle precision dot grid */
 .bg-tech-grid {
-  background-image: radial-gradient(rgba(154, 169, 184, 0.14) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* Surface top-edge highlight for crisp Linear-like depth */
+/* Premium layered obsidian card with specular top highlight */
 .surface-card {
-  background: linear-gradient(180deg, rgba(24, 34, 46, 0.45) 0%, rgba(17, 24, 33, 1) 100%);
-  box-shadow: inset 0 1px 0 0 rgba(232, 238, 245, 0.04);
+  background: linear-gradient(
+    180deg,
+    rgba(24, 24, 32, 0.82) 0%,
+    rgba(15, 15, 20, 0.96) 100%
+  );
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 12px 32px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
 }
 
-/* Custom range scrubber styling */
+.surface-card-interactive {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: rgba(129, 140, 248, 0.38);
+  box-shadow:
+    0 4px 24px -6px rgba(99, 102, 241, 0.22),
+    0 12px 32px -12px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11);
+  transform: translateY(-1px);
+}
+
+/* Crisp headline gradient */
+.text-gradient-hero {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E4E4EC 55%, #A1A1B5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accent hero container glow */
+.hero-surface {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.18), transparent 48%),
+    radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.11), transparent 45%),
+    linear-gradient(180deg, rgba(22, 22, 30, 0.92) 0%, rgba(13, 13, 18, 0.98) 100%);
+  box-shadow:
+    0 20px 50px -20px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Subtle entrance animation */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Custom glowing range scrubber */
 input[type="range"].os-scrubber {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: var(--surface-elevated);
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(34, 211, 238, 0.2));
   border: 1px solid var(--border);
 }
 
 input[type="range"].os-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 999px;
-  background: var(--accent);
-  border: 2px solid var(--bg-primary);
-  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.5);
+  background: linear-gradient(135deg, #A5B4FC, #6366F1);
+  border: 2px solid #09090B;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.75);
   cursor: pointer;
-  transition: transform 120ms ease, background-color 120ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 input[type="range"].os-scrubber::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  background: #93C5FD;
+  transform: scale(1.18);
+  box-shadow: 0 0 16px rgba(129, 140, 248, 0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {

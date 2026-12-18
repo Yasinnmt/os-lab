@@ -1,20 +1,20 @@
 /**
- * Process and special timeline colors from DESIGN.md Section 4.
+ * Process and special timeline colors — Obsidian + Spectral Jewel palette.
  */
 export const PROCESS_PALETTE = [
-  '#60A5FA', // P1
-  '#A78BFA', // P2
-  '#34D399', // P3
-  '#FBBF24', // P4
-  '#F472B6', // P5
-  '#22D3EE', // P6
-  '#FB923C', // P7
-  '#818CF8', // P8
+  '#818CF8', // P1 - Electric Indigo
+  '#22D3EE', // P2 - Vivid Cyan
+  '#34D399', // P3 - Emerald
+  '#FBBF24', // P4 - Amber
+  '#F472B6', // P5 - Rose
+  '#C084FC', // P6 - Violet
+  '#FB923C', // P7 - Coral Orange
+  '#38BDF8', // P8 - Sky Blue
 ] as const;
 
 export const SEGMENT_COLORS = {
-  idle: '#334155',
-  contextSwitch: '#64748B',
+  idle: '#27272A',
+  contextSwitch: '#52525B',
 } as const;
 
 /**

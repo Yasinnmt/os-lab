@@ -71,7 +71,7 @@ export function SchedulingLabPage() {
       {/* Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 id="lab-heading" className="text-[26px] font-bold tracking-tight leading-tight">
+          <h1 id="lab-heading" className="text-[28px] font-bold tracking-[-0.025em] leading-tight text-gradient-hero">
             CPU Scheduling Lab
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -195,9 +195,9 @@ export function SchedulingLabPage() {
               />
             </>
           ) : (
-            <Card className="overflow-hidden">
-              <div className="p-10 sm:p-14 text-center bg-tech-grid relative">
-                <div className="mx-auto w-12 h-12 rounded-[12px] bg-[var(--accent-soft)] border border-[var(--accent)]/35 flex items-center justify-center mb-4">
+            <Card className="overflow-hidden border-white/[0.1]">
+              <div className="p-10 sm:p-14 text-center hero-surface bg-tech-grid relative">
+                <div className="mx-auto w-12 h-12 rounded-[12px] bg-gradient-to-br from-[#6366F1]/25 to-[#22D3EE]/15 border border-[#818CF8]/40 flex items-center justify-center mb-4 shadow-[0_0_24px_-4px_rgba(99,102,241,0.5)]">
                   <Cpu className="w-6 h-6 text-[var(--accent)]" aria-hidden="true" />
                 </div>
                 <h2 className="text-lg font-semibold text-[var(--text-primary)] tracking-tight">

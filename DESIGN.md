@@ -123,22 +123,21 @@ Dark mode is the recommended default.
 
 | Token | HEX | Purpose |
 |---|---|---|
-| Background | #0B0F14 | Main application background |
-| Surface | #111821 | Main panels |
-| Surface Elevated | #18222E | Elevated containers |
-| Surface Hover | #202C39 | Hovered surfaces |
-| Border | #263341 | Standard borders |
-| Border Subtle | #1D2935 | Low-emphasis borders |
-| Text Primary | #E8EEF5 | Primary text |
-| Text Secondary | #9AA9B8 | Secondary text |
-| Text Muted | #718096 | Supporting information |
-| Accent | #60A5FA | Primary accent |
-| Accent Hover | #3B82F6 | Hover state |
-| Accent Soft | #1E3A5F | Subtle accent backgrounds |
+| Background | #09090B | Main obsidian application background |
+| Surface | #111116 | Main panels |
+| Surface Elevated | #181820 | Elevated containers |
+| Surface Hover | #21212C | Hovered surfaces |
+| Border | rgba(255,255,255,0.09) | Standard hairline borders |
+| Border Subtle | rgba(255,255,255,0.055) | Low-emphasis borders |
+| Text Primary | #F4F4F6 | Primary text |
+| Text Secondary | #A1A1AA | Secondary text |
+| Text Muted | #71717A | Supporting information |
+| Accent | #818CF8 / #6366F1 | Electric Indigo primary accent |
+| Accent Secondary | #22D3EE | Vivid Cyan secondary highlight |
 | Success | #34D399 | Success states |
 | Warning | #FBBF24 | Warning states |
-| Danger | #F87171 | Error states |
-| Info | #38BDF8 | Informational states |
+| Danger | #FB7185 | Error states |
+| Info | #22D3EE | Informational states |
 
 ## 3.2 Light Theme
 
@@ -189,14 +188,14 @@ Use a predefined, reusable process palette.
 
 | Process | HEX |
 |---|---|
-| P1 | #60A5FA |
-| P2 | #A78BFA |
+| P1 | #818CF8 |
+| P2 | #22D3EE |
 | P3 | #34D399 |
 | P4 | #FBBF24 |
 | P5 | #F472B6 |
-| P6 | #22D3EE |
+| P6 | #C084FC |
 | P7 | #FB923C |
-| P8 | #818CF8 |
+| P8 | #38BDF8 |
 
 Rules:
 

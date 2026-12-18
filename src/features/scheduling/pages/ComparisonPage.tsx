@@ -90,7 +90,7 @@ export function ComparisonPage() {
     <section aria-labelledby="comparison-heading" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 id="comparison-heading" className="text-[26px] font-bold tracking-tight">
+          <h1 id="comparison-heading" className="text-[28px] font-bold tracking-[-0.025em] text-gradient-hero">
             Algorithm Comparison
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -334,31 +334,31 @@ export function ComparisonPage() {
                     data={chartData}
                     margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1D2935" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
                     <XAxis
                       dataKey="algorithm"
-                      stroke="#718096"
-                      tick={{ fill: '#9AA9B8', fontSize: 12, fontFamily: 'JetBrains Mono' }}
+                      stroke="#71717A"
+                      tick={{ fill: '#A1A1AA', fontSize: 12, fontFamily: 'JetBrains Mono' }}
                     />
                     <YAxis
-                      stroke="#718096"
-                      tick={{ fill: '#9AA9B8', fontSize: 12, fontFamily: 'JetBrains Mono' }}
+                      stroke="#71717A"
+                      tick={{ fill: '#A1A1AA', fontSize: 12, fontFamily: 'JetBrains Mono' }}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(96, 165, 250, 0.06)' }}
+                      cursor={{ fill: 'rgba(129, 140, 248, 0.08)' }}
                       contentStyle={{
-                        backgroundColor: '#111821',
-                        borderColor: '#263341',
-                        borderRadius: '8px',
-                        color: '#E8EEF5',
+                        backgroundColor: '#111116',
+                        borderColor: 'rgba(255,255,255,0.12)',
+                        borderRadius: '10px',
+                        color: '#F4F4F6',
                         fontSize: '12px',
                         fontFamily: 'JetBrains Mono, monospace',
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="Avg WT" fill="#60A5FA" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Avg TAT" fill="#A78BFA" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Avg RT" fill="#34D399" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Avg WT" fill="#818CF8" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="Avg TAT" fill="#22D3EE" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="Avg RT" fill="#34D399" radius={[5, 5, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

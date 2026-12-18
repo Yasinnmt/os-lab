@@ -44,8 +44,8 @@ export function DashboardPage() {
   return (
     <section aria-labelledby="dashboard-heading" className="space-y-8">
       {/* Hero Technical Workbench Intro */}
-      <div className="rounded-[12px] surface-card border border-[var(--border)] overflow-hidden relative">
-        <div className="bg-tech-grid p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
+      <div className="rounded-[16px] hero-surface border border-white/[0.1] overflow-hidden relative">
+        <div className="bg-tech-grid p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 items-center">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="accent">CPU Scheduling · V1</Badge>
@@ -55,7 +55,7 @@ export function DashboardPage() {
             </div>
             <h1
               id="dashboard-heading"
-              className="text-[32px] font-bold tracking-tight leading-[1.15] text-[var(--text-primary)]"
+              className="text-[34px] sm:text-[38px] font-bold tracking-[-0.03em] leading-[1.1] text-gradient-hero"
             >
               OS Lab Dashboard
             </h1>
@@ -80,7 +80,7 @@ export function DashboardPage() {
           </div>
 
           {/* Live Authentic Engine Preview Card */}
-          <div className="rounded-[10px] bg-[#080C10]/95 border border-[var(--border)] p-4 space-y-3 shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+          <div className="rounded-[12px] bg-[#060609]/95 border border-white/[0.1] p-4 space-y-3.5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.85),0_0_30px_-10px_rgba(99,102,241,0.3)]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
@@ -127,7 +127,7 @@ export function DashboardPage() {
 
       {/* Primary Workspaces Bento */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="flex flex-col justify-between hover:border-[#364759] transition-colors">
+        <Card className="flex flex-col justify-between surface-card-interactive">
           <CardHeader>
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-[7px] bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center">
@@ -149,7 +149,7 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between hover:border-[#364759] transition-colors">
+        <Card className="flex flex-col justify-between surface-card-interactive">
           <CardHeader>
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-[7px] bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center">
@@ -171,7 +171,7 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between hover:border-[#364759] transition-colors">
+        <Card className="flex flex-col justify-between surface-card-interactive">
           <CardHeader>
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-[7px] bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center">
@@ -213,7 +213,7 @@ export function DashboardPage() {
                 key={id}
                 type="button"
                 onClick={() => handleLaunchAlgorithm(id)}
-                className="group text-left p-4 rounded-[10px] surface-card border border-[var(--border)] hover:border-[var(--accent)]/50 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-3"
+                className="group text-left p-4 rounded-[12px] surface-card surface-card-interactive border border-[var(--border)] cursor-pointer flex flex-col justify-between gap-3"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
