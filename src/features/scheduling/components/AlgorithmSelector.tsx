@@ -1,4 +1,4 @@
-import { Play, StepForward } from 'lucide-react';
+import { Play, SlidersHorizontal, StepForward } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -27,7 +27,10 @@ export function AlgorithmSelector() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Scheduling Algorithm & Parameters</CardTitle>
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+          <CardTitle>Scheduling Policy</CardTitle>
+        </div>
         <Badge tone={selectedMeta.classification === 'preemptive' ? 'warning' : 'info'}>
           {selectedMeta.classification === 'preemptive'
             ? 'Preemptive'
@@ -35,11 +38,11 @@ export function AlgorithmSelector() {
         </Badge>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Algorithm Radio Group */}
+        {/* Algorithm Radio Grid */}
         <div
           role="radiogroup"
           aria-label="Scheduling Algorithm"
-          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2"
+          className="grid grid-cols-2 sm:grid-cols-5 xl:grid-cols-2 gap-2"
         >
           {ALL_ALGORITHMS.map((id: SchedulingAlgorithmId) => {
             const meta = ALGORITHM_METADATA[id];
@@ -52,21 +55,27 @@ export function AlgorithmSelector() {
                 aria-checked={isSelected}
                 onClick={() => setAlgorithm(id)}
                 className={cn(
-                  'text-left p-3 rounded-[8px] border transition-colors duration-120 cursor-pointer flex flex-col gap-1',
+                  'text-left p-2.5 rounded-[8px] border transition-all duration-120 cursor-pointer flex flex-col gap-1',
                   isSelected
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--text-primary)]'
-                    : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--accent-soft)]/70 border-[var(--accent)] text-[var(--text-primary)] shadow-[0_0_0_1px_rgba(96,165,250,0.2)]'
+                    : 'bg-[var(--bg-primary)]/60 border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:border-[#364759] hover:text-[var(--text-primary)]'
                 )}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tabular font-semibold text-sm text-[var(--text-primary)]">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="font-mono-tabular font-bold text-xs text-[var(--text-primary)]">
                     {meta.name}
                   </span>
-                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--bg-primary)]/60 text-[var(--text-secondary)]">
-                    {meta.classification === 'preemptive' ? 'Preemptive' : 'Non-Preempt'}
-                  </span>
+                  <span
+                    className={cn(
+                      'w-1.5 h-1.5 rounded-full',
+                      meta.classification === 'preemptive'
+                        ? 'bg-[var(--warning)]'
+                        : 'bg-[var(--info)]'
+                    )}
+                    aria-hidden="true"
+                  />
                 </div>
-                <span className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-snug">
+                <span className="text-[11px] text-[var(--text-muted)] line-clamp-1">
                   {meta.fullName}
                 </span>
               </button>
@@ -74,61 +83,67 @@ export function AlgorithmSelector() {
           })}
         </div>
 
-        <p className="text-xs text-[var(--text-secondary)]">
+        <p className="text-xs text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-primary)]/50 border border-[var(--border-subtle)] rounded-[8px] px-3 py-2">
           <strong className="text-[var(--text-primary)]">{selectedMeta.fullName}:</strong>{' '}
           {selectedMeta.shortPrinciple}
         </p>
 
-        {/* Parameters + Execute Actions */}
-        <div className="flex flex-wrap items-end justify-between gap-4 pt-2 border-t border-[var(--border-subtle)]">
-          <div className="flex flex-wrap items-end gap-4">
-            {selectedMeta.requiresQuantum && (
-              <label className="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
-                Time Quantum (RR)
-                <input
-                  type="number"
-                  aria-label="Time Quantum"
-                  min={1}
-                  step={1}
-                  value={quantum}
-                  onChange={(e) => setQuantum(Number(e.target.value))}
-                  className="w-28 h-9 px-2.5 rounded-[8px] bg-[var(--surface-elevated)] border border-[var(--border)] text-sm text-[var(--text-primary)] font-mono-tabular"
-                />
-              </label>
-            )}
-
-            <label className="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
-              Context Switch Overhead
+        {/* Parameters */}
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          {selectedMeta.requiresQuantum && (
+            <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]">
+              Time Quantum (RR)
               <input
                 type="number"
-                aria-label="Context Switch Overhead"
-                min={0}
+                aria-label="Time Quantum"
+                min={1}
                 step={1}
-                value={contextSwitchOverhead}
-                onChange={(e) => setContextSwitchOverhead(Number(e.target.value))}
-                className="w-32 h-9 px-2.5 rounded-[8px] bg-[var(--surface-elevated)] border border-[var(--border)] text-sm text-[var(--text-primary)] font-mono-tabular"
+                value={quantum}
+                onChange={(e) => setQuantum(Number(e.target.value))}
+                className="h-9 px-2.5 rounded-[8px] bg-[var(--bg-primary)] border border-[var(--border)] text-sm text-[var(--text-primary)] font-mono-tabular focus:border-[var(--accent)]"
               />
             </label>
-          </div>
+          )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              disabled={processes.length === 0}
-              onClick={() => executeSimulation('step')}
-            >
-              <StepForward className="w-4 h-4" aria-hidden="true" />
-              Step-by-Step
-            </Button>
-            <Button
-              variant="primary"
-              disabled={processes.length === 0}
-              onClick={() => executeSimulation('full')}
-            >
-              <Play className="w-4 h-4" aria-hidden="true" />
-              Run Full Simulation
-            </Button>
-          </div>
+          <label
+            className={cn(
+              'flex flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]',
+              !selectedMeta.requiresQuantum && 'col-span-2'
+            )}
+          >
+            Context Switch Overhead
+            <input
+              type="number"
+              aria-label="Context Switch Overhead"
+              min={0}
+              step={1}
+              value={contextSwitchOverhead}
+              onChange={(e) => setContextSwitchOverhead(Number(e.target.value))}
+              className="h-9 px-2.5 rounded-[8px] bg-[var(--bg-primary)] border border-[var(--border)] text-sm text-[var(--text-primary)] font-mono-tabular focus:border-[var(--accent)]"
+            />
+          </label>
+        </div>
+
+        {/* Execute Actions */}
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+          <Button
+            variant="secondary"
+            disabled={processes.length === 0}
+            onClick={() => executeSimulation('step')}
+            className="w-full"
+          >
+            <StepForward className="w-4 h-4" aria-hidden="true" />
+            Step-by-Step
+          </Button>
+          <Button
+            variant="primary"
+            disabled={processes.length === 0}
+            onClick={() => executeSimulation('full')}
+            className="w-full"
+          >
+            <Play className="w-4 h-4" aria-hidden="true" />
+            Run Full Simulation
+          </Button>
         </div>
 
         {errorMessage && (

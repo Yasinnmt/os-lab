@@ -10,18 +10,18 @@ export interface EventLogProps {
 
 const EVENT_BADGE_META: Record<
   SimulationEventType,
-  { label: string; tone: NonNullable<BadgeProps['tone']> }
+  { label: string; tone: NonNullable<BadgeProps['tone']>; dot: string }
 > = {
-  PROCESS_ARRIVED: { label: 'Arrived', tone: 'info' },
-  PROCESS_STARTED: { label: 'Started', tone: 'accent' },
-  PROCESS_RESUMED: { label: 'Resumed', tone: 'accent' },
-  PROCESS_PREEMPTED: { label: 'Preempted', tone: 'warning' },
-  QUANTUM_EXPIRED: { label: 'Quantum Expired', tone: 'warning' },
-  PROCESS_COMPLETED: { label: 'Completed', tone: 'success' },
-  CONTEXT_SWITCH_STARTED: { label: 'CS Started', tone: 'neutral' },
-  CONTEXT_SWITCH_COMPLETED: { label: 'CS Done', tone: 'neutral' },
-  CPU_IDLE: { label: 'CPU Idle', tone: 'neutral' },
-  SIMULATION_COMPLETED: { label: 'Finished', tone: 'success' },
+  PROCESS_ARRIVED: { label: 'Arrived', tone: 'info', dot: '#38BDF8' },
+  PROCESS_STARTED: { label: 'Started', tone: 'accent', dot: '#60A5FA' },
+  PROCESS_RESUMED: { label: 'Resumed', tone: 'accent', dot: '#60A5FA' },
+  PROCESS_PREEMPTED: { label: 'Preempted', tone: 'warning', dot: '#FBBF24' },
+  QUANTUM_EXPIRED: { label: 'Quantum', tone: 'warning', dot: '#FBBF24' },
+  PROCESS_COMPLETED: { label: 'Completed', tone: 'success', dot: '#34D399' },
+  CONTEXT_SWITCH_STARTED: { label: 'CS Start', tone: 'neutral', dot: '#64748B' },
+  CONTEXT_SWITCH_COMPLETED: { label: 'CS Done', tone: 'neutral', dot: '#64748B' },
+  CPU_IDLE: { label: 'Idle', tone: 'neutral', dot: '#475569' },
+  SIMULATION_COMPLETED: { label: 'Finished', tone: 'success', dot: '#34D399' },
 };
 
 export function EventLog({ events, latestEventIds }: EventLogProps) {
@@ -38,7 +38,7 @@ export function EventLog({ events, latestEventIds }: EventLogProps) {
       </CardHeader>
       <CardContent>
         {events.length === 0 ? (
-          <p className="text-xs text-[var(--text-muted)] text-center py-6">
+          <p className="text-xs text-[var(--text-muted)] text-center py-6 font-mono-tabular">
             No simulation events recorded yet.
           </p>
         ) : (
@@ -52,24 +52,29 @@ export function EventLog({ events, latestEventIds }: EventLogProps) {
               return (
                 <li
                   key={ev.id}
-                  className={`flex items-start gap-2.5 px-2.5 py-2 rounded-[6px] text-xs border transition-colors ${
+                  className={`flex items-start gap-2.5 px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                     isLatest
-                      ? 'bg-[var(--accent-soft)]/50 border-[var(--accent)]/40'
-                      : 'bg-[var(--surface-elevated)]/60 border-[var(--border-subtle)]'
+                      ? 'bg-[var(--accent-soft)]/45 border-[var(--accent)]/40'
+                      : 'bg-[var(--bg-primary)]/60 border-[var(--border-subtle)] hover:border-[var(--border)]'
                   }`}
                 >
-                  <span className="font-mono-tabular text-[var(--text-muted)] shrink-0 w-10">
+                  <span
+                    className="w-2 h-2 rounded-full mt-1.5 shrink-0"
+                    style={{ backgroundColor: meta.dot }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono-tabular text-[var(--text-muted)] shrink-0 w-10 pt-0.5">
                     t={ev.time}
                   </span>
                   <Badge tone={meta.tone} className="shrink-0">
                     {meta.label}
                   </Badge>
                   {ev.pid && (
-                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)] shrink-0">
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)] shrink-0 pt-0.5">
                       {ev.pid}
                     </span>
                   )}
-                  <span className="text-[var(--text-secondary)] leading-relaxed">
+                  <span className="text-[var(--text-secondary)] leading-relaxed pt-0.5">
                     {ev.message}
                   </span>
                 </li>

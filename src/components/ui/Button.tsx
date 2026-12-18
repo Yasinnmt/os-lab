@@ -11,13 +11,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--accent)] text-[#0B0F14] font-semibold hover:bg-[var(--accent-hover)] hover:text-white border border-transparent',
+    'bg-[var(--accent)] text-[#0B0F14] font-semibold hover:bg-[#93C5FD] active:bg-[var(--accent-hover)] border border-transparent shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.3)]',
   secondary:
-    'bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--surface-hover)]',
+    'bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--surface-hover)] hover:border-[#364759] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
   ghost:
     'bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
   destructive:
-    'bg-[var(--danger)]/15 text-[var(--danger)] border border-[var(--danger)]/30 hover:bg-[var(--danger)]/25',
+    'bg-[var(--danger)]/12 text-[var(--danger)] border border-[var(--danger)]/30 hover:bg-[var(--danger)]/20',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -36,7 +36,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 font-medium transition-colors duration-120 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-1.5 font-medium transition-all duration-120 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className

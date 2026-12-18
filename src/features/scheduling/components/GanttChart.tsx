@@ -30,21 +30,35 @@ export function GanttChart({
   }, [segments, totalDuration, currentTime]);
 
   const unitWidth = useMemo(() => {
-    if (maxEnd <= 12) return 56;
-    if (maxEnd <= 25) return 42;
-    if (maxEnd <= 50) return 30;
-    return 24;
+    if (maxEnd <= 10) return 64;
+    if (maxEnd <= 20) return 48;
+    if (maxEnd <= 35) return 36;
+    if (maxEnd <= 60) return 28;
+    return 22;
   }, [maxEnd]);
 
-  const paddingX = 20;
-  const barTop = compact ? 14 : 20;
-  const barHeight = compact ? 42 : 52;
-  const axisY = barTop + barHeight + 10;
-  const svgHeight = axisY + 26;
-  const chartWidth = Math.max(maxEnd * unitWidth, 320);
-  const svgWidth = chartWidth + paddingX * 2;
+  const paddingX = 24;
+  const barTop = compact ? 18 : 28;
+  const barHeight = compact ? 40 : 54;
+  const axisY = barTop + barHeight + 12;
+  const svgHeight = axisY + 28;
+  const trackWidth = maxEnd * unitWidth;
+  const svgWidth = Math.max(trackWidth + paddingX * 2, 360);
 
-  const tickTimes = useMemo(() => {
+  // Grid ticks at every integer unit (or every 2/5 units for long timelines)
+  const gridStep = maxEnd <= 25 ? 1 : maxEnd <= 60 ? 2 : 5;
+  const gridTicks = useMemo(() => {
+    const ticks: number[] = [];
+    for (let t = 0; t <= maxEnd; t += gridStep) {
+      ticks.push(t);
+    }
+    if (ticks[ticks.length - 1] !== maxEnd) {
+      ticks.push(maxEnd);
+    }
+    return ticks;
+  }, [maxEnd, gridStep]);
+
+  const boundaryTicks = useMemo(() => {
     const set = new Set<number>([0]);
     for (const seg of segments) {
       set.add(seg.startTime);
@@ -61,22 +75,38 @@ export function GanttChart({
     [segments, inspectedId]
   );
 
+  // Unique processes present in timeline for compact color legend
+  const processLegend = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const seg of segments) {
+      if (seg.kind === 'process' && seg.pid && !seen.has(seg.pid)) {
+        seen.set(seg.pid, seg.color);
+      }
+    }
+    return [...seen.entries()];
+  }, [segments]);
+
   if (segments.length === 0) {
     return (
-      <div className="py-10 px-4 text-center rounded-[8px] border border-dashed border-[var(--border)] bg-[var(--bg-primary)]/40">
-        <p className="text-sm text-[var(--text-secondary)]">
-          No execution segments yet at t = {currentTime ?? 0}.
+      <div className="py-12 px-4 text-center rounded-[10px] border border-dashed border-[var(--border)] bg-[var(--bg-primary)]/60 bg-tech-grid">
+        <p className="text-sm font-medium text-[var(--text-secondary)] font-mono-tabular">
+          t = {currentTime ?? 0} · Awaiting CPU dispatch
         </p>
         <p className="text-xs text-[var(--text-muted)] mt-1">
-          Advance the simulation or run a full simulation to populate the Gantt timeline.
+          Press Next Step or Play to watch execution segments build in real time.
         </p>
       </div>
     );
   }
 
+  const playheadX =
+    currentTime !== undefined && highlightLastSegment
+      ? paddingX + currentTime * unitWidth
+      : null;
+
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-2">
+      <div className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[#080C10] p-2.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.45)]">
         <svg
           ref={svgRef}
           width={svgWidth}
@@ -94,8 +124,8 @@ export function GanttChart({
               patternTransform="rotate(45 0 0)"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="8" height="8" fill="#1E293B" />
-              <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" strokeWidth="3" />
+              <rect width="8" height="8" fill="#17202D" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" strokeWidth="2.5" />
             </pattern>
             <pattern
               id={`${patternPrefix}-cs`}
@@ -104,19 +134,47 @@ export function GanttChart({
               patternTransform="rotate(-45 0 0)"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="6" height="6" fill="#475569" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#64748B" strokeWidth="2.5" />
+              <rect width="6" height="6" fill="#3B4758" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#64748B" strokeWidth="2" />
             </pattern>
+            <linearGradient
+              id={`${patternPrefix}-gloss`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+              <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0.12" />
+            </linearGradient>
           </defs>
 
-          {/* Background Track */}
+          {/* Subtle Background Grid Lines */}
+          {gridTicks.map((t) => {
+            const gx = paddingX + t * unitWidth;
+            return (
+              <line
+                key={`grid-${t}`}
+                x1={gx}
+                y1={barTop - 4}
+                x2={gx}
+                y2={axisY}
+                stroke="#18222E"
+                strokeWidth={1}
+                strokeDasharray="2 3"
+              />
+            );
+          })}
+
+          {/* Track Container */}
           <rect
             x={paddingX}
             y={barTop}
-            width={maxEnd * unitWidth}
+            width={trackWidth}
             height={barHeight}
-            rx={6}
-            fill="#111821"
+            rx={7}
+            fill="#0F151E"
             stroke="#1D2935"
             strokeWidth={1}
           />
@@ -124,7 +182,7 @@ export function GanttChart({
           {/* Execution Segments */}
           {segments.map((seg, idx) => {
             const x = paddingX + seg.startTime * unitWidth;
-            const width = Math.max(seg.duration * unitWidth, 2);
+            const width = Math.max(seg.duration * unitWidth, 3);
             const isSelected = inspectedId === seg.id;
             const isHighlighted =
               highlightLastSegment && idx === segments.length - 1;
@@ -145,7 +203,7 @@ export function GanttChart({
 
             const textColor = seg.kind === 'process' ? '#0B0F14' : '#E8EEF5';
             const showLabel = width >= 22;
-            const showDuration = !compact && width >= 44;
+            const showDuration = !compact && width >= 46;
 
             return (
               <g
@@ -154,9 +212,13 @@ export function GanttChart({
                 tabIndex={0}
                 aria-label={`${label} from t=${seg.startTime} to t=${seg.endTime}, duration ${seg.duration}`}
                 onMouseEnter={() => setHoveredId(seg.id)}
-                onMouseLeave={() => setHoveredId((prev) => (prev === seg.id ? null : prev))}
+                onMouseLeave={() =>
+                  setHoveredId((prev) => (prev === seg.id ? null : prev))
+                }
                 onFocus={() => setHoveredId(seg.id)}
-                onBlur={() => setHoveredId((prev) => (prev === seg.id ? null : prev))}
+                onBlur={() =>
+                  setHoveredId((prev) => (prev === seg.id ? null : prev))
+                }
                 onClick={() =>
                   setSelectedId((prev) => (prev === seg.id ? null : seg.id))
                 }
@@ -169,26 +231,41 @@ export function GanttChart({
                 className="cursor-pointer outline-none"
               >
                 <rect
-                  x={x + 0.5}
-                  y={barTop + 1}
-                  width={Math.max(width - 1, 1)}
-                  height={barHeight - 2}
-                  rx={4}
+                  x={x + 1}
+                  y={barTop + 2}
+                  width={Math.max(width - 2, 1)}
+                  height={barHeight - 4}
+                  rx={5}
                   fill={fill}
                   stroke={
-                    isSelected || isHighlighted ? '#E8EEF5' : '#0B0F14'
+                    isSelected || isHighlighted ? '#E8EEF5' : '#080C10'
                   }
                   strokeWidth={isSelected || isHighlighted ? 2 : 1}
                 />
+                {seg.kind === 'process' && (
+                  <rect
+                    x={x + 1}
+                    y={barTop + 2}
+                    width={Math.max(width - 2, 1)}
+                    height={barHeight - 4}
+                    rx={5}
+                    fill={`url(#${patternPrefix}-gloss)`}
+                    pointerEvents="none"
+                  />
+                )}
                 {showLabel && (
                   <text
                     x={x + width / 2}
-                    y={barTop + (showDuration ? barHeight / 2 - 4 : barHeight / 2 + 4)}
+                    y={
+                      barTop +
+                      (showDuration ? barHeight / 2 - 4 : barHeight / 2 + 4)
+                    }
                     textAnchor="middle"
                     fill={textColor}
-                    fontSize={compact ? 11 : 12}
+                    fontSize={compact ? 11 : 13}
                     fontWeight={700}
                     fontFamily="JetBrains Mono, monospace"
+                    pointerEvents="none"
                   >
                     {label}
                   </text>
@@ -196,13 +273,14 @@ export function GanttChart({
                 {showDuration && (
                   <text
                     x={x + width / 2}
-                    y={barTop + barHeight / 2 + 12}
+                    y={barTop + barHeight / 2 + 13}
                     textAnchor="middle"
                     fill={textColor}
-                    fillOpacity={0.8}
+                    fillOpacity={0.78}
                     fontSize={10}
-                    fontWeight={500}
+                    fontWeight={600}
                     fontFamily="JetBrains Mono, monospace"
+                    pointerEvents="none"
                   >
                     {seg.duration}u
                   </text>
@@ -211,17 +289,52 @@ export function GanttChart({
             );
           })}
 
+          {/* Active Step Playhead Indicator */}
+          {playheadX !== null && (
+            <g pointerEvents="none">
+              <line
+                x1={playheadX}
+                y1={barTop - 10}
+                x2={playheadX}
+                y2={axisY + 4}
+                stroke="#60A5FA"
+                strokeWidth={2}
+              />
+              <rect
+                x={playheadX - 18}
+                y={2}
+                width={36}
+                height={16}
+                rx={4}
+                fill="#1E3A5F"
+                stroke="#60A5FA"
+                strokeWidth={1}
+              />
+              <text
+                x={playheadX}
+                y={13}
+                textAnchor="middle"
+                fill="#E8EEF5"
+                fontSize={10}
+                fontWeight={600}
+                fontFamily="JetBrains Mono, monospace"
+              >
+                t={currentTime}
+              </text>
+            </g>
+          )}
+
           {/* Horizontal Time Axis */}
           <line
             x1={paddingX}
             y1={axisY}
-            x2={paddingX + maxEnd * unitWidth}
+            x2={paddingX + trackWidth}
             y2={axisY}
             stroke="#263341"
             strokeWidth={1}
           />
 
-          {tickTimes.map((t) => {
+          {boundaryTicks.map((t) => {
             const tx = paddingX + t * unitWidth;
             return (
               <g key={t}>
@@ -231,14 +344,15 @@ export function GanttChart({
                   x2={tx}
                   y2={axisY + 4}
                   stroke="#718096"
-                  strokeWidth={1}
+                  strokeWidth={1.25}
                 />
                 <text
                   x={tx}
-                  y={axisY + 18}
+                  y={axisY + 19}
                   textAnchor="middle"
                   fill="#9AA9B8"
                   fontSize={11}
+                  fontWeight={500}
                   fontFamily="JetBrains Mono, monospace"
                 >
                   {t}
@@ -249,22 +363,34 @@ export function GanttChart({
         </svg>
       </div>
 
-      {/* Legend & Segment Inspector Bar */}
+      {/* Legend & Segment Inspector Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-3 text-[var(--text-secondary)]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-[3px] bg-[#334155] border border-[var(--border)]" />
-            CPU Idle
+        <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
+          {processLegend.map(([pid, color]) => (
+            <span
+              key={pid}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-subtle)] font-mono-tabular text-[11px]"
+            >
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: color }}
+              />
+              {pid}
+            </span>
+          ))}
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[11px]">
+            <span className="w-2.5 h-2.5 rounded-[3px] bg-[#334155] border border-[var(--border)]" />
+            Idle
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-[3px] bg-[#64748B] border border-[var(--border)]" />
-            Context Switch (CS)
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[11px]">
+            <span className="w-2.5 h-2.5 rounded-[3px] bg-[#64748B] border border-[var(--border)]" />
+            CS
           </span>
         </div>
 
-        <div className="min-h-[24px] flex items-center gap-2">
+        <div className="min-h-[26px] flex items-center gap-2">
           {inspectedSegment ? (
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border)] font-mono-tabular">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--accent)]/35 font-mono-tabular">
               <span
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: inspectedSegment.color }}
@@ -276,22 +402,22 @@ export function GanttChart({
                     ? `Context Switch (${inspectedSegment.fromPid ?? '?'} → ${inspectedSegment.toPid ?? '?'})`
                     : inspectedSegment.pid}
               </span>
-              <Badge tone="neutral" className="font-mono-tabular">
+              <Badge tone="accent" className="font-mono-tabular">
                 [{inspectedSegment.startTime}, {inspectedSegment.endTime}]
               </Badge>
               <span className="text-[var(--text-secondary)]">
-                Duration: {inspectedSegment.duration}
+                {inspectedSegment.duration}u
               </span>
             </div>
           ) : (
-            <span className="text-[var(--text-muted)]">
-              Hover or click any segment to inspect timing details.
+            <span className="text-[11px] text-[var(--text-muted)]">
+              Hover or click any segment to inspect timing details
             </span>
           )}
         </div>
       </div>
 
-      {/* Accessible text representation of Gantt timeline (DESIGN.md Section 19) */}
+      {/* Accessible text representation of Gantt timeline */}
       <ul className="sr-only" aria-label="Gantt Chart timeline segments">
         {segments.map((seg) => (
           <li key={seg.id}>
